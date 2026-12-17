@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { motion } from "framer-motion";
 import {
   Microscope,
@@ -28,7 +28,7 @@ export default function ResearchPhDHub() {
   useEffect(() => {
     const loadGrants = async () => {
       try {
-        const data = await base44.entities.PhDGrant.filter(
+        const data = await apiClient.entities.PhDGrant.filter(
           { is_active: true },
           "-deadline",
           6

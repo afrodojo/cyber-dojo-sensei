@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { Send, Paperclip, Copy, ThumbsUp, ThumbsDown, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -19,7 +19,7 @@ export default function AgentChatInterface({ agentName, conversationId, onClose 
     const loadConversation = async () => {
       try {
         if (conversationId) {
-          const conversation = await base44.agents.getConversation(conversationId);
+          const conversation = await apiClient.agents.getConversation(conversationId);
           setMessages(conversation.messages || []);
         }
       } catch (error) {
@@ -33,7 +33,7 @@ export default function AgentChatInterface({ agentName, conversationId, onClose 
 
     // Subscribe to real-time updates
     if (conversationId) {
-      const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
+      const unsubscribe = apiClient.agents.subscribeToConversation(conversationId, (data) => {
         setMessages(data.messages || []);
         setTypingIndicator(false);
       });
@@ -49,7 +49,7 @@ export default function AgentChatInterface({ agentName, conversationId, onClose 
     const files = Array.from(e.target.files);
     for (const file of files) {
       try {
-        const { file_url } = await base44.integrations.Core.UploadFile({ file });
+        const { file_url } = await apiClient.integrations.Core.UploadFile({ file });
         setAttachedFiles(prev => [...prev, { name: file.name, url: file_url }]);
       } catch (error) {
         console.error("File upload failed:", error);
@@ -65,10 +65,10 @@ export default function AgentChatInterface({ agentName, conversationId, onClose 
 
     try {
       const conversation = conversationId 
-        ? await base44.agents.getConversation(conversationId)
-        : await base44.agents.createConversation({ agent_name: agentName });
+        ? await apiClient.agents.getConversation(conversationId)
+        : await apiClient.agents.createConversation({ agent_name: agentName });
 
-      await base44.agents.addMessage(conversation, {
+      await apiClient.agents.addMessage(conversation, {
         role: "user",
         content: input,
         file_urls: attachedFiles.map(f => f.url)
@@ -95,7 +95,7 @@ export default function AgentChatInterface({ agentName, conversationId, onClose 
     // Could save to database if needed
     try {
       if (conversationId) {
-        await base44.agents.updateConversation(conversationId, {
+        await apiClient.agents.updateConversation(conversationId, {
           messages: updatedMessages
         });
       }

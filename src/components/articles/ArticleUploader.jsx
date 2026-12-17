@@ -1,9 +1,9 @@
 import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Upload, FileText, X, Loader2, CheckCircle2, Linkedin, Twitter, Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { processArticleSubmission } from "@/functions/processArticleSubmission";
+import { processArticleSubmission } from "@/lib/apiClient";
 
 const PLATFORMS = [
   { id: "linkedin", label: "LinkedIn", icon: Linkedin, color: "bg-blue-600/20 text-blue-400 border-blue-500/30" },
@@ -51,13 +51,13 @@ export default function ArticleUploader({ onSubmitted }) {
 
     try {
       // 1. Upload file
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await apiClient.integrations.Core.UploadFile({ file });
 
       const ext = file.name.split(".").pop().toLowerCase();
       const fileType = ext === "pdf" ? "pdf" : ext === "docx" ? "docx" : "doc";
 
       // 2. Create ArticleSubmission record
-      const article = await base44.entities.ArticleSubmission.create({
+      const article = await apiClient.entities.ArticleSubmission.create({
         title: title.trim(),
         file_url,
         file_name: file.name,

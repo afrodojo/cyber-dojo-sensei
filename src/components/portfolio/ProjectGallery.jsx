@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CaseStudy } from "@/entities/CaseStudy";
+import { CaseStudy } from "@/lib/apiClient";
 import { 
   Shield, Target, Lock, Building, Award, ArrowRight, 
   Filter, Grid3X3, List, Search, Eye

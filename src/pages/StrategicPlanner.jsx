@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
-import { User } from "@/entities/User";
+import { apiClient } from "@/lib/apiClient";
+import { User } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brain, Send, AlertCircle, Loader2, Plus, MessageCircle } from "lucide-react";
@@ -20,7 +20,7 @@ export default function StrategicPlanner() {
       if (!isAdmin) return;
       try {
         // Initialize conversation
-        const conv = await base44.agents.createConversation({
+        const conv = await apiClient.agents.createConversation({
           agent_name: "strategic_planner",
           metadata: {
             name: "Strategic Planning Session",
@@ -40,7 +40,7 @@ export default function StrategicPlanner() {
     if (!conversation?.id) return;
 
     setIsLoadingMessages(true);
-    const unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
+    const unsubscribe = apiClient.agents.subscribeToConversation(conversation.id, (data) => {
       setMessages(data.messages || []);
       setIsLoadingMessages(false);
     });
@@ -53,7 +53,7 @@ export default function StrategicPlanner() {
 
     setSending(true);
     try {
-      await base44.agents.addMessage(conversation, {
+      await apiClient.agents.addMessage(conversation, {
         role: "user",
         content: input.trim()
       });
@@ -67,7 +67,7 @@ export default function StrategicPlanner() {
 
   const handleNewConversation = async () => {
     try {
-      const conv = await base44.agents.createConversation({
+      const conv = await apiClient.agents.createConversation({
         agent_name: "strategic_planner",
         metadata: {
           name: "Strategic Planning Session",
@@ -81,7 +81,7 @@ export default function StrategicPlanner() {
     }
   };
 
-  const whatsappUrl = base44.agents.getWhatsAppConnectURL('strategic_planner');
+  const whatsappUrl = apiClient.agents.getWhatsAppConnectURL('strategic_planner');
 
   if (loading) {
     return (

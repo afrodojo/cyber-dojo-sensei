@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Loader2, Users, Shield, Search, ChevronDown, ChevronUp, Crown, Trash2, UserCog } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ export default function UserManager() {
     }
     setActionLoading(user.id);
     try {
-      await base44.entities.User.update(user.id, { role: newRole });
+      await apiClient.entities.User.update(user.id, { role: newRole });
       setUsers(prev => prev.map(u => u.id === user.id ? { ...u, role: newRole } : u));
       toast({ title: "Role Updated", description: `${user.full_name} is now ${newRole === 'admin' ? 'an admin' : 'a member'}.` });
     } catch (e) {
@@ -40,7 +40,7 @@ export default function UserManager() {
     if (!window.confirm(`Delete ${user.full_name}? This cannot be undone.`)) return;
     setActionLoading(user.id);
     try {
-      await base44.entities.User.delete(user.id);
+      await apiClient.entities.User.delete(user.id);
       setUsers(prev => prev.filter(u => u.id !== user.id));
       toast({ title: "User Deleted", description: `${user.full_name} has been removed.` });
     } catch (e) {
@@ -53,7 +53,7 @@ export default function UserManager() {
   useEffect(() => {
     const loadUsers = async () => {
       try {
-        const data = await base44.entities.User.list();
+        const data = await apiClient.entities.User.list();
         setUsers(data);
       } catch (e) { console.error(e); }
       setLoading(false);

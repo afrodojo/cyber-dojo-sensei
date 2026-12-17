@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { motion } from "framer-motion";
 import { Upload, Trash2, Plus, Building2, Loader2, Eye, EyeOff, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ export default function ClientLogosSection() {
   }, []);
 
   const loadLogos = async () => {
-    const all = await base44.entities.ClientLogo.list("display_order");
+    const all = await apiClient.entities.ClientLogo.list("display_order");
     setLogos(all);
     setLoading(false);
   };
@@ -38,8 +38,8 @@ export default function ClientLogosSection() {
   const handleUpload = async () => {
     if (!previewFile || !newName.trim()) return;
     setUploading(true);
-    const { file_url } = await base44.integrations.Core.UploadFile({ file: previewFile });
-    await base44.entities.ClientLogo.create({
+    const { file_url } = await apiClient.integrations.Core.UploadFile({ file: previewFile });
+    await apiClient.entities.ClientLogo.create({
       company_name: newName.trim(),
       logo_url: file_url,
       website_url: newWebsite.trim() || undefined,
@@ -65,13 +65,13 @@ export default function ClientLogosSection() {
   };
 
   const toggleActive = async (logo) => {
-    await base44.entities.ClientLogo.update(logo.id, { is_active: !logo.is_active });
+    await apiClient.entities.ClientLogo.update(logo.id, { is_active: !logo.is_active });
     setLogos(logos.map(l => l.id === logo.id ? { ...l, is_active: !l.is_active } : l));
   };
 
   const deleteLogo = async (id) => {
     if (!confirm("Remove this logo?")) return;
-    await base44.entities.ClientLogo.delete(id);
+    await apiClient.entities.ClientLogo.delete(id);
     setLogos(logos.filter(l => l.id !== id));
   };
 

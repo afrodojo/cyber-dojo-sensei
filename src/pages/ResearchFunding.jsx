@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import SEOHead from "@/components/seo/SEOHead";
@@ -42,7 +42,7 @@ export default function ResearchFunding() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await base44.entities.ResearchFundingInquiry.create({
+      await apiClient.entities.ResearchFundingInquiry.create({
         ...formData,
         status: "new"
       });

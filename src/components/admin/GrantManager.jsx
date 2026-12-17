@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   Trash2, Pencil, X, Save, Loader2, DollarSign, Calendar, ExternalLink,
   CheckCircle2, XCircle, Eye, EyeOff, Award
@@ -18,7 +18,7 @@ export default function GrantManager() {
 
   const loadGrants = async () => {
     try {
-      const data = await base44.entities.PhDGrant.list("-created_date", 100);
+      const data = await apiClient.entities.PhDGrant.list("-created_date", 100);
       setGrants(data);
     } catch (e) { console.error(e); }
     setLoading(false);
@@ -29,14 +29,14 @@ export default function GrantManager() {
   const handleDelete = async (id) => {
     if (!confirm("Delete this grant entry?")) return;
     try {
-      await base44.entities.PhDGrant.delete(id);
+      await apiClient.entities.PhDGrant.delete(id);
       setGrants(prev => prev.filter(g => g.id !== id));
     } catch (e) { alert("Failed: " + e.message); }
   };
 
   const toggleActive = async (grant) => {
     try {
-      await base44.entities.PhDGrant.update(grant.id, { is_active: !grant.is_active });
+      await apiClient.entities.PhDGrant.update(grant.id, { is_active: !grant.is_active });
       setGrants(prev => prev.map(g => g.id === grant.id ? { ...g, is_active: !g.is_active } : g));
     } catch (e) { alert("Failed: " + e.message); }
   };
@@ -163,9 +163,9 @@ function GrantForm({ grant, onClose, onSaved }) {
     try {
       const payload = { ...form, amount: Number(form.amount) };
       if (grant?.id) {
-        await base44.entities.PhDGrant.update(grant.id, payload);
+        await apiClient.entities.PhDGrant.update(grant.id, payload);
       } else {
-        await base44.entities.PhDGrant.create(payload);
+        await apiClient.entities.PhDGrant.create(payload);
       }
       onSaved();
     } catch (e) {

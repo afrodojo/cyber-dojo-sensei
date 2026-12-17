@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Loader2, UploadCloud, CheckCircle2, AlertTriangle } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 
 function parseCSV(text) {
   const lines = text.split(/\r?\n/).filter((l) => l.trim());
@@ -90,7 +90,7 @@ export default function ImportSubscribersDialog({ open, onClose, onImported }) {
     setImporting(true);
     setResult(null);
     try {
-      const created = await base44.entities.Subscriber.bulkCreate(
+      const created = await apiClient.entities.Subscriber.bulkCreate(
         parsed.contacts.map((c) => ({
           email: c.email,
           name: c.name || undefined,

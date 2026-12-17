@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Search, BookOpen, Shield, ChevronRight, FileText } from "lucide-react";
@@ -47,14 +47,17 @@ export default function SearchResults() {
 
       // Fetch dynamic content in parallel
       const [caseStudies, blogPosts] = await Promise.all([
-        base44.entities.CaseStudy.list().catch(() => []),
-        base44.entities.BlogPost.list().catch(() => []),
+        apiClient.entities.CaseStudy.list().catch(() => []),
+        apiClient.entities.BlogPost.list().catch(() => []),
       ]);
 
       const found = [];
 
+      const safeCaseStudies = Array.isArray(caseStudies) ? caseStudies : [];
+      const safeBlogPosts = Array.isArray(blogPosts) ? blogPosts : [];
+
       // Case Studies
-      caseStudies.forEach(cs => {
+      safeCaseStudies.forEach(cs => {
         const haystack = `${cs.title} ${cs.client} ${cs.challenge} ${cs.solution} ${cs.category} ${(cs.results || []).join(" ")}`.toLowerCase();
         if (haystack.includes(q)) {
           found.push({
@@ -69,7 +72,7 @@ export default function SearchResults() {
       });
 
       // Blog Posts
-      blogPosts.filter(p => p.published !== false).forEach(post => {
+      safeBlogPosts.filter(p => p.published !== false).forEach(post => {
         const haystack = `${post.title} ${post.excerpt} ${post.content} ${post.category} ${(post.tags || []).join(" ")}`.toLowerCase();
         if (haystack.includes(q)) {
           found.push({

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { User } from "@/entities/User";
-import { SecurityViolationLog } from "@/entities/SecurityViolationLog";
+import { User } from "@/lib/apiClient";
+import { SecurityViolationLog } from "@/lib/apiClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,18 +26,19 @@ export default function SecurityViolationsDashboard() {
       if (!currentUser) return;
       try {
         const fetchedViolations = await SecurityViolationLog.list('-created_date');
-        setViolations(fetchedViolations);
+        const safeViolations = Array.isArray(fetchedViolations) ? fetchedViolations : [];
+        setViolations(safeViolations);
 
         // Calculate stats
-        const critical = fetchedViolations.filter(v => v.severity === 'critical').length;
-        const high = fetchedViolations.filter(v => v.severity === 'high').length;
-        const blocked = new Set(fetchedViolations
+        const critical = safeViolations.filter(v => v.severity === 'critical').length;
+        const high = safeViolations.filter(v => v.severity === 'high').length;
+        const blocked = new Set(safeViolations
           .filter(v => v.action_taken === 'blocked')
           .map(v => v.source_ip)
         ).size;
 
         setStats({
-          total: fetchedViolations.length,
+          total: safeViolations.length,
           critical,
           high,
           blockedIps: blocked

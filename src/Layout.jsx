@@ -5,9 +5,9 @@ import { ShieldCheck, Mail, Menu, X, Home, FileText, Info, Briefcase, BarChart2,
 import NewsletterSignup from "./components/newsletter/NewsletterSignup";
 import NewsletterSection from "./components/newsletter/NewsletterSection";
 import { trackPageView } from "./components/analytics/tracker";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
-import { ensureMasterAdmin } from "@/functions/ensureMasterAdmin";
+import { isSuperAdmin } from "@/lib/authRoles";
 import { motion, AnimatePresence } from "framer-motion";
 import { OnboardingProvider } from "./components/onboarding/OnboardingContext";
 import OnboardingFlow from "./components/onboarding/OnboardingFlow";
@@ -39,14 +39,6 @@ export default function Layout({ children, currentPageName }) {
   useEffect(() => {
     // --- SECURITY HEADERS ---
     const addSecurityHeaders = () => {
-      const cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
-      if (!cspMeta) {
-        const meta = document.createElement('meta');
-        meta.httpEquiv = 'Content-Security-Policy';
-        meta.content = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self';";
-        document.head.appendChild(meta);
-      }
-
       const noSniffMeta = document.querySelector('meta[http-equiv="X-UA-Compatible"]');
       if (!noSniffMeta) {
         const meta = document.createElement('meta');
@@ -138,24 +130,16 @@ export default function Layout({ children, currentPageName }) {
     // --- Check Admin Role (only if authenticated) ---
     const checkAdminStatus = async () => {
       try {
-        const authed = await base44.auth.isAuthenticated();
+        const authed = await apiClient.auth.isAuthenticated();
         if (!authed) {
           setIsAdmin(false);
           setIsAuthed(false);
           return;
         }
         
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         setIsAuthed(true);
-        setIsAdmin(user?.role === 'admin');
-
-        // Master admin override: ensure master accounts always have admin access
-        try {
-          const result = await ensureMasterAdmin({});
-          if (result.data?.master_admin) {
-            setIsAdmin(true);
-          }
-        } catch {}
+        setIsAdmin(isSuperAdmin(user));
       } catch (error) {
         setIsAdmin(false);
         setIsAuthed(false);

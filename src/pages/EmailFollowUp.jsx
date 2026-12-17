@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import { Send, Plus, Trash2, CheckCircle, AlertCircle, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -58,7 +58,7 @@ export default function EmailFollowUp() {
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         setIsAdmin(user?.role === 'admin');
       } catch {
         setIsAdmin(false);
@@ -76,7 +76,7 @@ export default function EmailFollowUp() {
   const loadFollowUps = async () => {
     setLoading(true);
     try {
-      const data = await base44.entities.EmailFollowUp.list('-created_date', 50);
+      const data = await apiClient.entities.EmailFollowUp.list('-created_date', 50);
       setFollowUps(data);
     } catch (error) {
       console.error('Failed to load follow-ups:', error);
@@ -103,7 +103,7 @@ export default function EmailFollowUp() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await base44.entities.EmailFollowUp.create({
+      await apiClient.entities.EmailFollowUp.create({
         ...formData,
         status: 'draft'
       });
@@ -123,7 +123,7 @@ export default function EmailFollowUp() {
 
   const sendEmail = async (id) => {
     try {
-      await base44.functions.invoke('sendFollowUpEmail', { followUpId: id });
+      await apiClient.functions.invoke('sendFollowUpEmail', { followUpId: id });
       await loadFollowUps();
     } catch (error) {
       console.error('Failed to send email:', error);
@@ -133,7 +133,7 @@ export default function EmailFollowUp() {
   const deleteFollowUp = async (id) => {
     if (confirm('Are you sure?')) {
       try {
-        await base44.entities.EmailFollowUp.delete(id);
+        await apiClient.entities.EmailFollowUp.delete(id);
         setFollowUps(prev => prev.filter(f => f.id !== id));
       } catch (error) {
         console.error('Failed to delete:', error);

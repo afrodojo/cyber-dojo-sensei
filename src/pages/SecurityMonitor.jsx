@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { ShieldAlert, AlertTriangle, CheckCircle, Loader2, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
@@ -19,7 +19,7 @@ export default function SecurityMonitor() {
     const init = async () => {
       if (!isAdmin) return;
       try {
-        const result = await base44.functions.invoke('scanSecurityIssues', {});
+        const result = await apiClient.functions.invoke('scanSecurityIssues', {});
         setIssues(result?.issues || []);
         setRecommendations(result?.recommendations || []);
         setLastScanned(result?.scan_date);
@@ -33,7 +33,7 @@ export default function SecurityMonitor() {
   const handleRescan = async () => {
     setScanning(true);
     try {
-      const result = await base44.functions.invoke('scanSecurityIssues', {});
+      const result = await apiClient.functions.invoke('scanSecurityIssues', {});
       setIssues(result?.issues || []);
       setRecommendations(result?.recommendations || []);
       setLastScanned(result?.scan_date);
@@ -43,7 +43,7 @@ export default function SecurityMonitor() {
   };
 
   const handleChatWithAgent = async () => {
-    const conversation = await base44.agents.createConversation({
+    const conversation = await apiClient.agents.createConversation({
       agent_name: 'security_monitor',
       metadata: { name: 'Security Scan', description: 'Monitor and fix security vulnerabilities' }
     });

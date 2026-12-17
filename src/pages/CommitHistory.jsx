@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
-import { getGitHubCommits } from '@/functions/getGitHubCommits';
+import { apiClient } from "@/lib/apiClient";
+import { getGitHubCommits } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import { GitCommit, ExternalLink, RefreshCw, Github, AlertCircle, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -28,9 +28,9 @@ export default function CommitHistory() {
   };
 
   useEffect(() => {
-    base44.auth.isAuthenticated().then(async (authed) => {
+    apiClient.auth.isAuthenticated().then(async (authed) => {
       if (authed) {
-        const me = await base44.auth.me();
+        const me = await apiClient.auth.me();
         setUser(me);
         await fetchCommits();
       }
@@ -39,7 +39,7 @@ export default function CommitHistory() {
   }, []);
 
   const handleConnect = async () => {
-    const url = await base44.connectors.connectAppUser(CONNECTOR_ID);
+    const url = await apiClient.connectors.connectAppUser(CONNECTOR_ID);
     const popup = window.open(url, '_blank');
     const timer = setInterval(() => {
       if (!popup || popup.closed) {
@@ -50,7 +50,7 @@ export default function CommitHistory() {
   };
 
   const handleDisconnect = async () => {
-    await base44.connectors.disconnectAppUser(CONNECTOR_ID);
+    await apiClient.connectors.disconnectAppUser(CONNECTOR_ID);
     setConnected(false);
     setCommits([]);
   };
@@ -76,7 +76,7 @@ export default function CommitHistory() {
           <AlertCircle className="w-12 h-12 text-slate-400 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-white mb-2">Sign In Required</h2>
           <p className="text-slate-400 mb-4">You must be signed in to view commit history.</p>
-          <Button onClick={() => base44.auth.redirectToLogin()} className="bg-gradient-to-r from-cyan-500 to-blue-600">
+          <Button onClick={() => apiClient.auth.redirectToLogin()} className="bg-gradient-to-r from-cyan-500 to-blue-600">
             Sign In
           </Button>
         </div>

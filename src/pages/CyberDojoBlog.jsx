@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Terminal, Clock, Tag, Search, Rss, ChevronRight, BookOpen } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import CyberDojoNav from "@/components/cyberdojo/CyberDojoNav";
@@ -37,9 +37,10 @@ export default function CyberDojoBlog() {
     const load = async () => {
       setLoading(true);
       try {
-        const all = await base44.entities.BlogPost.list("-created_date", 50);
+        const all = await apiClient.entities.BlogPost.list("-created_date", 50);
+        const safeAll = Array.isArray(all) ? all : [];
         const dojoCats = ["hands-on-tutorials", "writeups", "coding-projects"];
-        setPosts(all.filter(p => p.published !== false && dojoCats.includes(p.category)));
+        setPosts(safeAll.filter(p => p.published !== false && dojoCats.includes(p.category)));
       } catch {}
       setLoading(false);
     };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { SecurityMetric } from "@/entities/SecurityMetric";
+import { SecurityMetric } from "@/lib/apiClient";
 import { TrendingUp, Target, Shield, Users } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 

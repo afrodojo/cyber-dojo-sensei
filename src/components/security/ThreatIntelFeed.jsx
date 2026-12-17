@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { InvokeLLM } from "@/integrations/Core";
+import { InvokeLLM } from "@/lib/apiClient";
 import { AlertTriangle, Shield, Zap, Globe, Calendar, RefreshCw, X, ExternalLink } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

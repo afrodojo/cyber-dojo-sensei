@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { subscribeNewsletter } from "@/functions/subscribeNewsletter";
+import { subscribeNewsletter } from "@/lib/apiClient";
 import { Mail, CheckCircle2, Loader2 } from "lucide-react";
 
 export default function NewsletterSignup() {

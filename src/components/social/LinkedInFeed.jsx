@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Linkedin, ExternalLink, Loader } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -10,7 +10,7 @@ export default function LinkedInFeed() {
   useEffect(() => {
     const loadPosts = async () => {
       try {
-        const linkedinPosts = await base44.entities.SocialPost.filter(
+        const linkedinPosts = await apiClient.entities.SocialPost.filter(
           { platform: "linkedin", status: "published" },
           "-published_at",
           10

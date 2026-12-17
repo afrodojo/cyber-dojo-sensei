@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
-import { ensureMasterAdmin } from "@/functions/ensureMasterAdmin";
-import { isMasterAdmin } from "@/lib/masterAdmin";
+import { apiClient } from "@/lib/apiClient";
+import { isSuperAdmin } from "@/lib/authRoles";
 import { Loader2 } from "lucide-react";
 
 export default function AdminGuard({ children }) {
@@ -10,25 +9,14 @@ export default function AdminGuard({ children }) {
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const authed = await base44.auth.isAuthenticated();
+        const authed = await apiClient.auth.isAuthenticated();
         if (!authed) {
           window.location.href = "/AccessDenied";
           return;
         }
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
 
-        // Try to auto-promote master admin accounts
-        let isMaster = isMasterAdmin(user?.email);
-        if (!user?.role || user.role !== "admin") {
-          try {
-            const result = await ensureMasterAdmin({});
-            if (result.data?.master_admin) {
-              isMaster = true;
-            }
-          } catch {}
-        }
-
-        if (user?.role === "admin" || isMaster) {
+        if (isSuperAdmin(user)) {
           setState({ loading: false, isAdmin: true });
         } else {
           window.location.href = "/AccessDenied";

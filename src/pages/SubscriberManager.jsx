@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Mail, Download, Trash2, AlertTriangle, Loader2, Users, CheckCircle2, XCircle, UserPlus, UploadCloud } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +19,7 @@ export default function SubscriberManager() {
     const init = async () => {
       if (isAdmin) {
         try {
-          const all = await base44.entities.Subscriber.list("-created_date");
+          const all = await apiClient.entities.Subscriber.list("-created_date");
           setSubscribers(all);
         } catch {}
       }
@@ -29,12 +29,12 @@ export default function SubscriberManager() {
 
   const handleDelete = async (id) => {
     if (!confirm("Remove this subscriber?")) return;
-    await base44.entities.Subscriber.delete(id);
+    await apiClient.entities.Subscriber.delete(id);
     setSubscribers(prev => prev.filter(s => s.id !== id));
   };
 
   const handleToggleActive = async (sub) => {
-    await base44.entities.Subscriber.update(sub.id, { active: !sub.active });
+    await apiClient.entities.Subscriber.update(sub.id, { active: !sub.active });
     setSubscribers(prev => prev.map(s => s.id === sub.id ? { ...s, active: !s.active } : s));
   };
 
@@ -203,7 +203,7 @@ export default function SubscriberManager() {
         open={showImport}
         onClose={() => setShowImport(false)}
         onImported={async () => {
-          const all = await base44.entities.Subscriber.list("-created_date");
+          const all = await apiClient.entities.Subscriber.list("-created_date");
           setSubscribers(all);
         }}
       />

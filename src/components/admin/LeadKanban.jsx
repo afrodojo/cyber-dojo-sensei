@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   Loader2, RefreshCw, Briefcase, GraduationCap, Building2, Users, Mail, Phone, Filter, X, CheckCircle2, Circle, Layers
 } from "lucide-react";
@@ -217,7 +217,7 @@ export default function LeadKanban() {
       return { id, ...patch };
     });
     try {
-      await base44.entities.Lead.bulkUpdate(updates);
+      await apiClient.entities.Lead.bulkUpdate(updates);
       setLeads(prev => prev.map(l => {
         if (!selectedIds.includes(l.id)) return l;
         const patch = {};
@@ -238,7 +238,7 @@ export default function LeadKanban() {
   const fetchLeads = useCallback(async () => {
     try {
       setRefreshing(true);
-      const all = await base44.entities.Lead.list("-created_date", 500);
+      const all = await apiClient.entities.Lead.list("-created_date", 500);
       setLeads(all || []);
     } catch {
       setLeads([]);
@@ -280,7 +280,7 @@ export default function LeadKanban() {
 
     setUpdatingId(draggableId);
     try {
-      await base44.entities.Lead.update(lead.id, { audience_type: destination.droppableId });
+      await apiClient.entities.Lead.update(lead.id, { audience_type: destination.droppableId });
     } catch {
       // Revert on failure
       setLeads(prev =>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Search, Filter, ArrowUpDown } from "lucide-react";
 import { motion } from "framer-motion";
 import GrantCard from "@/components/grants/GrantCard";
@@ -17,7 +17,7 @@ export default function PhDGrantsHub() {
     const fetchGrants = async () => {
       try {
         setLoading(true);
-        const data = await base44.entities.PhDGrant.filter({ is_active: true }, "-created_date");
+        const data = await apiClient.entities.PhDGrant.filter({ is_active: true }, "-created_date");
         setGrants(data);
       } catch (error) {
         console.error("Error fetching grants:", error);
@@ -27,7 +27,7 @@ export default function PhDGrantsHub() {
     };
 
     fetchGrants();
-    const unsubscribe = base44.entities.PhDGrant.subscribe(() => {
+    const unsubscribe = apiClient.entities.PhDGrant.subscribe(() => {
       fetchGrants();
     });
 
@@ -68,7 +68,7 @@ export default function PhDGrantsHub() {
       <SEOHead
         title="PhD Funding & Grants Hub | Asaad Morman"
         description="Active PhD grants, fellowships, and funding opportunities for cybersecurity research and education."
-        ogImage="https://media.base44.com/images/public/default.jpg"
+        ogImage="https://media.apiClient.com/images/public/default.jpg"
       />
 
       <main className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">

@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { BlogPost } from "@/entities/BlogPost";
-import { User } from "@/entities/User";
+import { BlogPost } from "@/lib/apiClient";
+import { User } from "@/lib/apiClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

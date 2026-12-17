@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, UserPlus } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 
 export default function AddSubscriberDialog({ open, onClose, onAdded }) {
   const [name, setName] = useState("");
@@ -31,7 +31,7 @@ export default function AddSubscriberDialog({ open, onClose, onAdded }) {
 
     setSaving(true);
     try {
-      const created = await base44.entities.Subscriber.create({
+      const created = await apiClient.entities.Subscriber.create({
         email: email.trim().toLowerCase(),
         name: name.trim() || undefined,
         source: source.trim() || "manual",

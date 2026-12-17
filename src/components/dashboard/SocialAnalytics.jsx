@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
-import { fetchSocialMetrics } from "@/functions/fetchSocialMetrics";
+import { apiClient } from "@/lib/apiClient";
+import { fetchSocialMetrics } from "@/lib/apiClient";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { Linkedin, Instagram, RefreshCw, Heart, MessageCircle, Share2, MousePointerClick, Eye, TrendingUp, ArrowUpDown, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,9 +31,14 @@ export default function SocialAnalytics() {
   const [dateRange, setDateRange] = useState("1month"); // all | 1month | 3months | 6months | custom
 
   const load = async () => {
-    const all = await base44.entities.SocialPost.filter({ status: "published" });
-    // Only LinkedIn and Instagram posts
-    setPosts(all.filter(p => p.platform === "linkedin" || p.platform === "instagram").sort((a, b) => new Date(b.published_at || b.created_date) - new Date(a.published_at || a.created_date)));
+    try {
+      const all = await apiClient.entities.SocialPost.filter({ status: "published" });
+      const safeAll = Array.isArray(all) ? all : [];
+      // Only LinkedIn and Instagram posts
+      setPosts(safeAll.filter(p => p.platform === "linkedin" || p.platform === "instagram").sort((a, b) => new Date(b.published_at || b.created_date) - new Date(a.published_at || a.created_date)));
+    } catch {
+      setPosts([]);
+    }
     setLoading(false);
   };
 

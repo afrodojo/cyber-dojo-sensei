@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
@@ -43,7 +43,7 @@ export default function LeadReports() {
     const init = async () => {
       if (!isAdmin) return;
       try {
-        const data = await base44.entities.LeadReport.list("-created_date", 20);
+        const data = await apiClient.entities.LeadReport.list("-created_date", 20);
         setReports(data);
       } catch (e) {
         console.error(e);
@@ -59,14 +59,14 @@ export default function LeadReports() {
         TEMPLATES.find(t => t.id === newReportConfig.template)?.name
       } — ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`;
 
-      const record = await base44.entities.LeadReport.create({
+      const record = await apiClient.entities.LeadReport.create({
         title,
         period: newReportConfig.period,
         template: newReportConfig.template,
         status: "generating"
       });
 
-      const response = await base44.functions.invoke("generateLeadReport", {
+      const response = await apiClient.functions.invoke("generateLeadReport", {
         period: newReportConfig.period,
         template: newReportConfig.template,
         report_id: record.id
@@ -124,7 +124,7 @@ export default function LeadReports() {
   };
 
   const handleDelete = async (id) => {
-    await base44.entities.LeadReport.delete(id);
+    await apiClient.entities.LeadReport.delete(id);
     setReports(prev => prev.filter(r => r.id !== id));
     if (selectedReport?.id === id) setSelectedReport(null);
   };

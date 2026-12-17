@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { BookOpen, Clock, Tag, Search, ChevronRight, Filter } from "lucide-react";
@@ -39,8 +39,13 @@ export default function Blog() {
   useEffect(() => {
     const load = async () => {
       setLoading(true);
-      const all = await base44.entities.BlogPost.list("-created_date");
-      setPosts(all.filter(p => p.published !== false));
+      try {
+        const all = await apiClient.entities.BlogPost.list("-created_date");
+        const safeAll = Array.isArray(all) ? all : [];
+        setPosts(safeAll.filter(p => p.published !== false));
+      } catch {
+        setPosts([]);
+      }
       setLoading(false);
     };
     load();

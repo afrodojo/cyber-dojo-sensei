@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card"; // Added Card and CardContent
-import { Lead } from "@/entities/Lead";
-import { SendEmail } from "@/integrations/Core";
+import { Lead } from "@/lib/apiClient";
+import { SendEmail } from "@/lib/apiClient";
 
 export default function ContactForm() {
     const [formData, setFormData] = useState({

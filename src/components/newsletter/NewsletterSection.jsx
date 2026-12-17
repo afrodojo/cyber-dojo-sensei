@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, CheckCircle2, Loader2, Shield, Bell, BookOpen } from "lucide-react";
-import { subscribeNewsletter } from "@/functions/subscribeNewsletter";
+import { subscribeNewsletter } from "@/lib/apiClient";
 
 export default function NewsletterSection({ variant = "footer", source = "footer" }) {
   const [email, setEmail] = useState("");

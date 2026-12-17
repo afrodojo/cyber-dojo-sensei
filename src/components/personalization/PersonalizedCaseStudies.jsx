@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { motion } from "framer-motion";
@@ -18,7 +18,7 @@ export default function PersonalizedCaseStudies() {
           localStorage.setItem('user_session_id', sessionId);
         }
 
-        const result = await base44.functions.invoke('personalizeContent', {
+        const result = await apiClient.functions.invoke('personalizeContent', {
           session_id: sessionId,
           page_context: { current_page: 'Portfolio', time_spent: 0 }
         });
@@ -26,7 +26,7 @@ export default function PersonalizedCaseStudies() {
         if (result?.recommendations?.featured_case_studies) {
           setCaseStudies(result.recommendations.featured_case_studies);
         } else {
-          const allCases = await base44.entities.CaseStudy.list('-created_date', 3);
+          const allCases = await apiClient.entities.CaseStudy.list('-created_date', 3);
           setCaseStudies(allCases || []);
         }
       } catch (error) {

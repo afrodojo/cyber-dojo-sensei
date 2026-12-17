@@ -1,0 +1,33 @@
+name = "cyber-dojo-sensei"
+compatibility_date = "2026-12-17"
+pages_build_output_dir = "dist"
+
+[assets]
+directory = "./dist"
+
+[observability]
+enabled = true
+
+# Bind a Cloudflare D1 database for entity persistence:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "cyber-dojo-sensei-db"
+# database_id = "your-d1-database-id"
+
+# Bind a Cloudflare KV namespace for caching, sessions, and rate limits:
+# [[kv_namespaces]]
+# binding = "KV"
+# id = "your-kv-namespace-id"
+
+# Bind a Cloudflare R2 bucket for uploaded documents, images, and media:
+# [[r2_buckets]]
+# binding = "R2"
+# bucket_name = "cyber-dojo-sensei-assets"
+
+# Scheduled Cron Triggers (configure in a dedicated Worker or Pages Cron setup):
+# [triggers]
+# crons = [
+#   "0 6 * * *",    # Daily CRM sync, PhD grant discovery, Instagram cyber tip
+#   "0 8 * * 1",    # Weekly bulletin refresh, legislative alerts, member digest, LinkedIn insight
+#   "0 */6 * * *"   # Periodic blog feed, conference refresh, social metrics
+# ]

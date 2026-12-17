@@ -16,7 +16,7 @@ const POSES = [
     cta: "Enter Business",
     route: ROUTES.BUSINESS,
     sector: "business",
-    image: "https://media.base44.com/images/public/6887c5e144c3e560dc989c1b/a2fab2845_generated_image.png",
+    image: "https://media.apiClient.com/images/public/6887c5e144c3e560dc989c1b/a2fab2845_generated_image.png",
     alt: "Grandmaster presentation stance",
     iconChar: "B2B",
   },
@@ -27,7 +27,7 @@ const POSES = [
     cta: "Enter Career Path",
     route: ROUTES.CAREER,
     sector: "career",
-    image: "https://media.base44.com/images/public/6887c5e144c3e560dc989c1b/39b77e91a_generated_image.png",
+    image: "https://media.apiClient.com/images/public/6887c5e144c3e560dc989c1b/39b77e91a_generated_image.png",
     alt: "Grandmaster combat stance",
     iconChar: "道",
   },
@@ -39,7 +39,7 @@ const POSES = [
     route: ROUTES.INSTITUTIONS,
     sector: "education",
     crossLink: PHD_SENSEI_URL,
-    image: "https://media.base44.com/images/public/6887c5e144c3e560dc989c1b/289b0fc8c_generated_image.png",
+    image: "https://media.apiClient.com/images/public/6887c5e144c3e560dc989c1b/289b0fc8c_generated_image.png",
     alt: "Grandmaster kneeling tactical pose",
     iconChar: "U",
   },
@@ -50,31 +50,28 @@ const POSES = [
     cta: "Enter Knowledge",
     route: ROUTES.KNOWLEDGE,
     sector: "general",
-    image: "https://media.base44.com/images/public/6887c5e144c3e560dc989c1b/f6dcbb4f6_generated_image.png",
+    image: "https://media.apiClient.com/images/public/6887c5e144c3e560dc989c1b/f6dcbb4f6_generated_image.png",
     alt: "Grandmaster meditative balance pose",
     iconChar: "知",
   },
 ];
 
 export default function GrandmasterGate() {
-  const [visible, setVisible] = useState(true);
+  // Default to non-blocking so #root is never trapped behind an intro overlay
+  const [visible, setVisible] = useState(false);
   const [dissolving, setDissolving] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(null);
   const { setSector } = useSector();
   const navigate = useNavigate();
 
-  // Returning visitors skip the intro entirely
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("user_sector")) setVisible(false);
-    } catch {}
-  }, []);
-
-  // Lock body scroll and hide site header while the gate is visible
+  // Lock body scroll and hide site header only while the gate is explicitly visible
   useEffect(() => {
     if (visible) {
       document.body.style.overflow = "hidden";
       document.body.classList.add("gate-active");
+    } else {
+      document.body.style.overflow = "unset";
+      document.body.classList.remove("gate-active");
     }
     return () => {
       document.body.style.overflow = "unset";
@@ -88,6 +85,8 @@ export default function GrandmasterGate() {
     try { playBladeClash(); } catch {}
     setTimeout(() => {
       document.body.style.overflow = "unset";
+      document.body.classList.remove("gate-active");
+      setVisible(false);
       navigate(pose.route);
     }, 720);
   };
@@ -96,6 +95,7 @@ export default function GrandmasterGate() {
     setDissolving(true);
     setTimeout(() => {
       document.body.style.overflow = "unset";
+      document.body.classList.remove("gate-active");
       setVisible(false);
     }, 720);
   };

@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { SecurityAssessment } from "@/entities/SecurityAssessment";
+import { SecurityAssessment } from "@/lib/apiClient";
 import { Shield, CheckCircle2, AlertTriangle, XCircle, Target } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { Mail, Loader2, Copy, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
@@ -17,7 +17,7 @@ export default function NewsletterDraftEditor() {
   const handleGenerate = async () => {
     setGenerating(true);
     try {
-      const result = await base44.functions.invoke('generateNewsletter', {
+      const result = await apiClient.functions.invoke('generateNewsletter', {
         focus_topics: focusTopics
       });
       setNewsletter(result);
@@ -35,7 +35,7 @@ export default function NewsletterDraftEditor() {
   };
 
   const handleChatWithAgent = async () => {
-    const conversation = await base44.agents.createConversation({
+    const conversation = await apiClient.agents.createConversation({
       agent_name: 'newsletter_writer',
       metadata: { name: 'Newsletter Writing', description: 'Write cybersecurity newsletters' }
     });

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Lead } from "@/entities/Lead";
-import { User } from "@/entities/User";
+import { Lead, User } from "@/lib/apiClient";
+import { isSuperAdmin } from "@/lib/authRoles";
 import { TrendingUp, Users, Star, Eye, Search, Mail, Phone, Building, DollarSign } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,8 +28,7 @@ export default function LeadDashboard() {
         try {
             const currentUser = await User.me();
             setUser(currentUser);
-            // Only allow access if user is admin or is Asaad
-            if (currentUser.role === 'admin' || currentUser.email === 'AsaadMorman@gmail.com') {
+            if (isSuperAdmin(currentUser)) {
                 setIsAuthorized(true);
                 loadLeads();
             }
@@ -42,8 +41,9 @@ export default function LeadDashboard() {
 
     const loadLeads = async () => {
         const allLeads = await Lead.list('-created_date');
-        setLeads(allLeads);
-        setFilteredLeads(allLeads);
+        const safeLeads = Array.isArray(allLeads) ? allLeads : [];
+        setLeads(safeLeads);
+        setFilteredLeads(safeLeads);
     };
 
     useEffect(() => {

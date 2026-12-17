@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { getGitHubCommits } from "@/functions/getGitHubCommits";
+import { getGitHubCommits } from "@/lib/apiClient";
 import { GitCommitHorizontal, ExternalLink, RefreshCw, GitBranch, Loader2, AlertTriangle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 

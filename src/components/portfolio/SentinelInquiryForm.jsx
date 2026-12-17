@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Send, CheckCircle, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 
 const INQUIRY_TYPES = [
   { value: "Partnership", label: "Research Partnership", description: "Joint research or co-authorship opportunities" },
@@ -22,7 +22,7 @@ export default function SentinelInquiryForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    await base44.functions.invoke("createSentinelDeal", form);
+    await apiClient.functions.invoke("createSentinelDeal", form);
     setSubmitted(true);
     setSubmitting(false);
   };

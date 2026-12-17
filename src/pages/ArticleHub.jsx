@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   Upload, FileText, Bot, CheckCircle2, Clock, XCircle, AlertTriangle,
   Loader2, RefreshCw, Linkedin, Twitter, Instagram, Trash2, Eye,
@@ -43,8 +43,8 @@ export default function ArticleHub() {
 
   const loadArticles = async () => {
     const [all, posts] = await Promise.all([
-      base44.entities.ArticleSubmission.list("-created_date", 50),
-      base44.entities.SocialPost.list("-created_date", 100),
+      apiClient.entities.ArticleSubmission.list("-created_date", 50),
+      apiClient.entities.SocialPost.list("-created_date", 100),
     ]);
     setArticles(all);
     setSocialPosts(posts);

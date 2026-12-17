@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Loader2, AlertCircle, CheckCircle2, TrendingUp, Target, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 
 export default function SEOAnalyzer({ pagePath, pageTitle, pageDescription, pageContent, onAnalysisComplete }) {
   const [loading, setLoading] = useState(false);
@@ -13,7 +13,7 @@ export default function SEOAnalyzer({ pagePath, pageTitle, pageDescription, page
     setLoading(true);
     setError(null);
     try {
-      const response = await base44.functions.invoke('seoAnalysis', {
+      const response = await apiClient.functions.invoke('seoAnalysis', {
         pageTitle,
         pageDescription,
         pageContent,

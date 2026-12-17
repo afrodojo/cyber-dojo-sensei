@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import { Calendar, RefreshCw, CheckCircle, AlertCircle, Loader } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -14,7 +14,7 @@ export default function CalendarSync() {
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         setIsAdmin(user?.role === 'admin');
       } catch {
         setIsAdmin(false);
@@ -32,8 +32,9 @@ export default function CalendarSync() {
   const loadBriefings = async () => {
     setLoading(true);
     try {
-      const briefings = await base44.entities.ExecutiveBriefing.list('-created_date', 100);
-      const scheduled = briefings.filter(b => b.scheduled_datetime && b.status !== 'cancelled');
+      const briefings = await apiClient.entities.ExecutiveBriefing.list('-created_date', 100);
+      const safeBriefings = Array.isArray(briefings) ? briefings : [];
+      const scheduled = safeBriefings.filter(b => b.scheduled_datetime && b.status !== 'cancelled');
       setScheduledBriefings(scheduled);
     } catch (error) {
       console.error('Failed to load briefings:', error);
@@ -46,7 +47,7 @@ export default function CalendarSync() {
     setSyncing(true);
     setSyncStatus(null);
     try {
-      const result = await base44.functions.invoke('syncCalendarEvents', {});
+      const result = await apiClient.functions.invoke('syncCalendarEvents', {});
       setSyncStatus(result);
     } catch (error) {
       setSyncStatus({

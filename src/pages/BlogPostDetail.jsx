@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { ArrowLeft, Clock, Tag, BookOpen, ChevronRight, Share2, User } from "lucide-react";
@@ -31,12 +31,17 @@ export default function BlogPostDetail() {
     if (!id) return;
     const load = async () => {
       setLoading(true);
-      const all = await base44.entities.BlogPost.list("-created_date");
-      const current = all.find(p => p.id === id);
-      setPost(current || null);
-      if (current) {
-        const rel = all.filter(p => p.id !== id && p.category === current.category && p.published !== false).slice(0, 3);
-        setRelated(rel);
+      try {
+        const all = await apiClient.entities.BlogPost.list("-created_date");
+        const safeAll = Array.isArray(all) ? all : [];
+        const current = safeAll.find(p => p.id === id);
+        setPost(current || null);
+        if (current) {
+          const rel = safeAll.filter(p => p.id !== id && p.category === current.category && p.published !== false).slice(0, 3);
+          setRelated(rel);
+        }
+      } catch {
+        setPost(null);
       }
       setLoading(false);
     };

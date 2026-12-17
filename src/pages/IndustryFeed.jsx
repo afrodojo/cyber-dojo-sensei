@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { RefreshCw, Calendar, Rss, Linkedin, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ConferenceList from '@/components/industry/ConferenceList';
 import BlogFeedList from '@/components/industry/BlogFeedList';
 import LinkedInEngagementPanel from '@/components/industry/LinkedInEngagementPanel';
-import { fetchConferences } from '@/functions/fetchConferences';
-import { fetchBlogFeed } from '@/functions/fetchBlogFeed';
-import { engageLinkedInComments } from '@/functions/engageLinkedInComments';
+import { fetchConferences } from "@/lib/apiClient";
+import { fetchBlogFeed } from "@/lib/apiClient";
+import { engageLinkedInComments } from "@/lib/apiClient";
 
 export default function IndustryFeed() {
   const [conferences, setConferences] = useState([]);
@@ -24,16 +24,16 @@ export default function IndustryFeed() {
   const loadData = useCallback(async () => {
     try {
       const [confs, feeds, posts, authed] = await Promise.all([
-        base44.entities.Conference.list('-start_date', 50).catch(() => []),
-        base44.entities.BlogFeedItem.list('-created_date', 50).catch(() => []),
-        base44.entities.BlogPost.filter({ published: true }, '-created_date', 20).catch(() => []),
-        base44.auth.isAuthenticated().catch(() => false)
+        apiClient.entities.Conference.list('-start_date', 50).catch(() => []),
+        apiClient.entities.BlogFeedItem.list('-created_date', 50).catch(() => []),
+        apiClient.entities.BlogPost.filter({ published: true }, '-created_date', 20).catch(() => []),
+        apiClient.auth.isAuthenticated().catch(() => false)
       ]);
       setConferences(confs || []);
       setFeedItems(feeds || []);
       setOwnPosts(posts || []);
       if (authed) {
-        const me = await base44.auth.me().catch(() => null);
+        const me = await apiClient.auth.me().catch(() => null);
         setIsAdmin(me?.role === 'admin');
       }
     } catch (e) {
@@ -50,7 +50,7 @@ export default function IndustryFeed() {
     try {
       const res = await fetchConferences({});
       if (res.data?.success) {
-        const confs = await base44.entities.Conference.list('-start_date', 50);
+        const confs = await apiClient.entities.Conference.list('-start_date', 50);
         setConferences(confs || []);
       }
     } catch (e) {
@@ -65,7 +65,7 @@ export default function IndustryFeed() {
     try {
       const res = await fetchBlogFeed({});
       if (res.data?.success) {
-        const feeds = await base44.entities.BlogFeedItem.list('-created_date', 50);
+        const feeds = await apiClient.entities.BlogFeedItem.list('-created_date', 50);
         setFeedItems(feeds || []);
       }
     } catch (e) {

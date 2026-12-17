@@ -4,7 +4,7 @@ import { Shield, Target, ChevronDown, ChevronUp, ArrowRight, BookOpen, Mic, User
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Button } from "@/components/ui/button";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import SEOHead from "../components/seo/SEOHead";
 import TrustedBy from "../components/portfolio/TrustedBy";
 import LinkedChatWidget from "../components/chat/LiveChatWidget";
@@ -96,7 +96,7 @@ export default function Portfolio() {
 
   useEffect(() => {
     document.title = "Asaad Morman | Cybersecurity & Tactical SME";
-    base44.auth
+    apiClient.auth
       .me()
       .then((u) => { if (u?.role === "admin") setIsAdmin(true); })
       .catch(() => {});

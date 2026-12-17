@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { motion, AnimatePresence } from "framer-motion";
 import { Shield, AlertTriangle, Info, BookOpen, Search, ExternalLink, ChevronRight, Star, Filter, RefreshCw, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -171,7 +171,7 @@ export default function CyberBulletins() {
   useEffect(() => {
     const init = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         if (user?.role === "admin") setIsAdmin(true);
       } catch (_) {}
       await loadBulletins();
@@ -181,14 +181,14 @@ export default function CyberBulletins() {
   }, []);
 
   const loadBulletins = async () => {
-    const data = await base44.entities.CyberBulletin.filter({ is_published: true }, "-created_date", 50);
+    const data = await apiClient.entities.CyberBulletin.filter({ is_published: true }, "-created_date", 50);
     setBulletins(data);
   };
 
   const handleFetchNew = async () => {
     setFetching(true);
     try {
-      await base44.functions.invoke("fetchAndCurateBulletins", {});
+      await apiClient.functions.invoke("fetchAndCurateBulletins", {});
       await loadBulletins();
     } catch (e) {
       console.error(e);

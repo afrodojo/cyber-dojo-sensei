@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -36,7 +36,7 @@ export default function FieldMappingForm({ crmSystem, onClose }) {
 
     setSaving(true);
     try {
-      await base44.entities.CRMFieldMapping.create(formData);
+      await apiClient.entities.CRMFieldMapping.create(formData);
       alert('Field mapping created successfully');
       onClose();
     } catch (error) {

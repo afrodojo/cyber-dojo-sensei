@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { Mail, Phone, MapPin, Send, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
@@ -33,13 +33,13 @@ export default function Contact() {
     setSubmitting(true);
     try {
       // Save to Lead entity
-      await base44.entities.Lead.create({
+      await apiClient.entities.Lead.create({
         ...formData,
         status: "new"
       });
       
       // Sync to HubSpot
-      await base44.functions.invoke('syncContactToHubSpot', formData);
+      await apiClient.functions.invoke('syncContactToHubSpot', formData);
       
       setSubmitted(true);
       setFormData({

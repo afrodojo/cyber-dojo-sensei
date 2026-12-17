@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import ReactMarkdown from "react-markdown";
@@ -11,8 +11,8 @@ import {
   Share2, Sparkles, Linkedin, Send, Twitter, Instagram, CheckCircle2,
   Upload, Download, Paperclip
 } from "lucide-react";
-import { generateSocialPostsFromBlog } from "@/functions/generateSocialPostsFromBlog";
-import { postBlogToLinkedIn } from "@/functions/postBlogToLinkedIn";
+import { generateSocialPostsFromBlog } from "@/lib/apiClient";
+import { postBlogToLinkedIn } from "@/lib/apiClient";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ function AttachmentUploader({ attachmentUrl, attachmentName, onChange }) {
     setError("");
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await apiClient.integrations.Core.UploadFile({ file });
       onChange(file_url, file.name);
     } catch (err) {
       setError("Upload failed. Please try again.");
@@ -136,9 +136,9 @@ function BlogEditor({ post, onSave, onCancel }) {
     };
     let savedPost;
     if (editing.id) {
-      savedPost = await base44.entities.BlogPost.update(editing.id, data);
+      savedPost = await apiClient.entities.BlogPost.update(editing.id, data);
     } else {
-      savedPost = await base44.entities.BlogPost.create(data);
+      savedPost = await apiClient.entities.BlogPost.create(data);
     }
 
     // If publishing, trigger social post generation
@@ -441,12 +441,12 @@ function SocialShareModal({ post, onClose }) {
     if (contents[pid] !== undefined) return; // already loaded
     setLoading(prev => ({ ...prev, [pid]: true }));
     try {
-      const existing = await base44.entities.SocialPost.filter({ source_id: post.id, platform: pid });
+      const existing = await apiClient.entities.SocialPost.filter({ source_id: post.id, platform: pid });
       if (existing.length > 0 && existing[0].status !== "published") {
         setContents(prev => ({ ...prev, [pid]: existing[0].content }));
       } else {
         const p = SHARE_PLATFORMS.find(p => p.id === pid);
-        const result = await base44.integrations.Core.InvokeLLM({ prompt: p.buildPrompt(post) });
+        const result = await apiClient.integrations.Core.InvokeLLM({ prompt: p.buildPrompt(post) });
         setContents(prev => ({ ...prev, [pid]: result }));
       }
     } catch {
@@ -465,11 +465,11 @@ function SocialShareModal({ post, onClose }) {
         await postBlogToLinkedIn({ postContent: contents[pid], blogPostId: post.id });
       } else {
         // Save as approved SocialPost for non-LinkedIn (manual posting reminder)
-        const existing = await base44.entities.SocialPost.filter({ source_id: post.id, platform: pid });
+        const existing = await apiClient.entities.SocialPost.filter({ source_id: post.id, platform: pid });
         if (existing.length > 0) {
-          await base44.entities.SocialPost.update(existing[0].id, { content: contents[pid], status: "approved" });
+          await apiClient.entities.SocialPost.update(existing[0].id, { content: contents[pid], status: "approved" });
         } else {
-          await base44.entities.SocialPost.create({
+          await apiClient.entities.SocialPost.create({
             platform: pid, content: contents[pid], status: "approved",
             source_type: "blog", source_id: post.id, source_title: post.title
           });
@@ -656,7 +656,7 @@ export default function BlogAdmin() {
     const init = async () => {
       if (!isAdmin) return;
       try {
-        const all = await base44.entities.BlogPost.list("-created_date");
+        const all = await apiClient.entities.BlogPost.list("-created_date");
         setPosts(all);
       } catch {}
     };
@@ -664,24 +664,24 @@ export default function BlogAdmin() {
   }, [isAdmin]);
 
   const reload = async () => {
-    const all = await base44.entities.BlogPost.list("-created_date");
+    const all = await apiClient.entities.BlogPost.list("-created_date");
     setPosts(all);
     setEditing(null);
   };
 
   const deletePost = async (id) => {
     if (!confirm("Delete this post permanently?")) return;
-    await base44.entities.BlogPost.delete(id);
+    await apiClient.entities.BlogPost.delete(id);
     setPosts(posts.filter(p => p.id !== id));
   };
 
   const toggle = async (post, field) => {
-    await base44.entities.BlogPost.update(post.id, { [field]: !post[field] });
+    await apiClient.entities.BlogPost.update(post.id, { [field]: !post[field] });
     setPosts(posts.map(p => p.id === post.id ? { ...p, [field]: !p[field] } : p));
   };
 
   const changeStatus = async (post, newStatus) => {
-    await base44.entities.BlogPost.update(post.id, { status: newStatus });
+    await apiClient.entities.BlogPost.update(post.id, { status: newStatus });
     setPosts(posts.map(p => p.id === post.id ? { ...p, status: newStatus } : p));
   };
 

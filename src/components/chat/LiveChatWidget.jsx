@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, MessageCircle, Send, Loader } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,7 @@ export default function LiveChatWidget({ pageName = "default" }) {
 
   const initializeChat = async () => {
     try {
-      const newConversation = await base44.agents.createConversation({
+      const newConversation = await apiClient.agents.createConversation({
         agent_name: "live_chat_support",
         metadata: {
           name: `Chat - ${pageName}`,
@@ -53,7 +53,7 @@ export default function LiveChatWidget({ pageName = "default" }) {
       setAgentReady(true);
 
       // Subscribe to conversation updates
-      unsubscribeRef.current = base44.agents.subscribeToConversation(
+      unsubscribeRef.current = apiClient.agents.subscribeToConversation(
         newConversation.id,
         (updatedConversation) => {
           setMessages(updatedConversation.messages || []);
@@ -62,7 +62,7 @@ export default function LiveChatWidget({ pageName = "default" }) {
 
       // Send initial greeting
       if (!newConversation.messages || newConversation.messages.length === 0) {
-        await base44.agents.addMessage(newConversation, {
+        await apiClient.agents.addMessage(newConversation, {
           role: "user",
           content: `Hi! I'm visiting the ${pageName} page and would like to learn more about the services offered.`
         });
@@ -82,7 +82,7 @@ export default function LiveChatWidget({ pageName = "default" }) {
     setSending(true);
 
     try {
-      await base44.agents.addMessage(conversation, {
+      await apiClient.agents.addMessage(conversation, {
         role: "user",
         content: userMessage
       });

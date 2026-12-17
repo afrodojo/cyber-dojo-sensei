@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import { Send, Mail, Filter, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -66,7 +66,7 @@ export default function LeadFollowUp() {
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         setIsAdmin(user?.role === 'admin');
       } catch {
         setIsAdmin(false);
@@ -88,7 +88,7 @@ export default function LeadFollowUp() {
   const loadLeads = async () => {
     setLoading(true);
     try {
-      const data = await base44.entities.Lead.list('-created_date', 100);
+      const data = await apiClient.entities.Lead.list('-created_date', 100);
       setLeads(data);
     } catch (error) {
       console.error('Failed to load leads:', error);
@@ -137,7 +137,7 @@ export default function LeadFollowUp() {
     setSending(true);
     try {
       // Create email follow-up record
-      const emailRecord = await base44.entities.EmailFollowUp.create({
+      const emailRecord = await apiClient.entities.EmailFollowUp.create({
         recipient_email: selectedLead.email,
         recipient_name: selectedLead.name,
         subject: formData.subject,
@@ -149,10 +149,10 @@ export default function LeadFollowUp() {
       });
 
       // Send the email
-      await base44.functions.invoke('sendFollowUpEmail', { followUpId: emailRecord.id });
+      await apiClient.functions.invoke('sendFollowUpEmail', { followUpId: emailRecord.id });
 
       // Mark lead as contacted
-      await base44.entities.Lead.update(selectedLead.id, {
+      await apiClient.entities.Lead.update(selectedLead.id, {
         status: selectedLead.status === 'new' ? 'contacted' : selectedLead.status
       });
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import SEOHead from "../components/seo/SEOHead";
 import CaseStudiesSection from "../components/portfolio/CaseStudiesSection";
 import ROICalculator from "../components/portfolio/ROICalculator";
@@ -12,7 +12,7 @@ export default function Services() {
 
   useEffect(() => {
     const fetchCaseStudies = async () => {
-      const allCaseStudies = await base44.entities.CaseStudy.list('-created_date');
+      const allCaseStudies = await apiClient.entities.CaseStudy.list('-created_date');
       setCaseStudies(allCaseStudies);
     }
     fetchCaseStudies();

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { SITE_URL } from "@/components/seo/SEOHead";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Download, FileCode, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -27,7 +27,7 @@ export default function Sitemap() {
   useEffect(() => {
     const load = async () => {
       try {
-        const posts = await base44.entities.BlogPost.filter({ published: true }, "-created_date", 200);
+        const posts = await apiClient.entities.BlogPost.filter({ published: true }, "-created_date", 200);
         setBlogPosts(posts);
         generateXML(posts);
       } catch { generateXML([]); }

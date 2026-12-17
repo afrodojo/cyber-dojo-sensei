@@ -13,6 +13,7 @@ import NewsletterDraftEditor from './pages/NewsletterDraftEditor';
 import CaseStudyAdmin from './pages/CaseStudyAdmin';
 import TestimonialAdmin from './pages/TestimonialAdmin';
 import SignIn from './pages/SignIn';
+import ResetPassword from './pages/ResetPassword';
 import CommitHistory from './pages/CommitHistory';
 import ArticleHub from './pages/ArticleHub';
 import IndustryFeed from './pages/IndustryFeed';
@@ -98,6 +99,8 @@ const AuthenticatedApp = () => {
       <Route path="/CaseStudyAdmin" element={<LayoutWrapper currentPageName="CaseStudyAdmin"><CaseStudyAdmin /></LayoutWrapper>} />
       <Route path="/TestimonialAdmin" element={<LayoutWrapper currentPageName="TestimonialAdmin"><TestimonialAdmin /></LayoutWrapper>} />
       <Route path="/SignIn" element={<SignIn />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/ResetPassword" element={<ResetPassword />} />
       <Route path="/CommitHistory" element={<LayoutWrapper currentPageName="CommitHistory"><CommitHistory /></LayoutWrapper>} />
       <Route path="/ArticleHub" element={<LayoutWrapper currentPageName="ArticleHub"><ArticleHub /></LayoutWrapper>} />
       <Route path="/IndustryFeed" element={<LayoutWrapper currentPageName="IndustryFeed"><IndustryFeed /></LayoutWrapper>} />

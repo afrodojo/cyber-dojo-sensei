@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User } from "@/entities/User";
-import { Webinar } from "@/entities/Webinar";
+import { User } from "@/lib/apiClient";
+import { Webinar } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { Mic, Plus, ServerCrash } from "lucide-react";
 import WebinarForm from "../components/webinar/WebinarForm";

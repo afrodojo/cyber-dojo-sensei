@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend
@@ -42,7 +42,7 @@ export default function LeadAnalyticsDashboard() {
   useEffect(() => {
     const fetchLeads = async () => {
       try {
-        const all = await base44.entities.Lead.list("-created_date", 500);
+        const all = await apiClient.entities.Lead.list("-created_date", 500);
         setLeads(all);
       } catch {
         setLeads([]);

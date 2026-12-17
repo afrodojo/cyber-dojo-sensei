@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { ArrowLeft, Target, Shield, TrendingUp, CheckCircle2, Building, Clock, Award, ChevronRight } from "lucide-react";
@@ -37,12 +37,17 @@ export default function CaseStudyDetail() {
     if (!id) return;
     const load = async () => {
       setLoading(true);
-      const all = await base44.entities.CaseStudy.list();
-      const current = all.find(c => c.id === id);
-      setCaseStudy(current || null);
-      if (current) {
-        const rel = all.filter(c => c.id !== id && c.category === current.category).slice(0, 3);
-        setRelated(rel);
+      try {
+        const all = await apiClient.entities.CaseStudy.list();
+        const safeAll = Array.isArray(all) ? all : [];
+        const current = safeAll.find(c => c.id === id);
+        setCaseStudy(current || null);
+        if (current) {
+          const rel = safeAll.filter(c => c.id !== id && c.category === current.category).slice(0, 3);
+          setRelated(rel);
+        }
+      } catch {
+        setCaseStudy(null);
       }
       setLoading(false);
     };

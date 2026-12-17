@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   FileText, ChevronDown, ChevronUp, CheckCircle2, XCircle,
   Linkedin, Twitter, Instagram, Send, Loader2, Eye, Clock, Bot
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { processArticleSubmission } from "@/functions/processArticleSubmission";
+import { processArticleSubmission } from "@/lib/apiClient";
 
 const STATUS_CONFIG = {
   pending: { label: "Pending Review", color: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30", icon: Clock },
@@ -42,7 +42,7 @@ export default function ArticleReviewCard({ article, onUpdate, readOnly = false 
     if (!expanded && article.status === "approved" && article.social_post_ids?.length > 0) {
       setLoadingDrafts(true);
       const drafts = await Promise.all(
-        article.social_post_ids.map(id => base44.entities.SocialPost.get ? base44.entities.SocialPost.filter({ id }) : Promise.resolve([]))
+        article.social_post_ids.map(id => apiClient.entities.SocialPost.get ? apiClient.entities.SocialPost.filter({ id }) : Promise.resolve([]))
       );
       setSocialDrafts(drafts.flat());
       setLoadingDrafts(false);
@@ -67,7 +67,7 @@ export default function ArticleReviewCard({ article, onUpdate, readOnly = false 
 
   const handleReject = async () => {
     if (!confirm("Mark this article as rejected?")) return;
-    await base44.entities.ArticleSubmission.update(article.id, { status: "rejected" });
+    await apiClient.entities.ArticleSubmission.update(article.id, { status: "rejected" });
     onUpdate?.();
   };
 
@@ -215,7 +215,7 @@ function SocialDraftsForArticle({ articleId }) {
   const [editContent, setEditContent] = useState({});
 
   React.useEffect(() => {
-    base44.entities.SocialPost.filter({ source_id: articleId }).then(d => {
+    apiClient.entities.SocialPost.filter({ source_id: articleId }).then(d => {
       setDrafts(d);
       setLoading(false);
     });

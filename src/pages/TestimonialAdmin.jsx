@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import {
@@ -44,9 +44,9 @@ function TestimonialEditor({ testimonial, onSave, onCancel }) {
   const handleSave = async () => {
     setSaving(true);
     if (editing.id) {
-      await base44.entities.Testimonial.update(editing.id, editing);
+      await apiClient.entities.Testimonial.update(editing.id, editing);
     } else {
-      await base44.entities.Testimonial.create(editing);
+      await apiClient.entities.Testimonial.create(editing);
     }
     setSaving(false);
     setSaved(true);
@@ -214,7 +214,7 @@ export default function TestimonialAdmin() {
     const init = async () => {
       if (!isAdmin) return;
       try {
-        const all = await base44.entities.Testimonial.list("-created_date");
+        const all = await apiClient.entities.Testimonial.list("-created_date");
         setTestimonials(all);
       } catch {}
     };
@@ -222,20 +222,20 @@ export default function TestimonialAdmin() {
   }, [isAdmin]);
 
   const reload = async () => {
-    const all = await base44.entities.Testimonial.list("-created_date");
+    const all = await apiClient.entities.Testimonial.list("-created_date");
     setTestimonials(all);
     setEditing(null);
   };
 
   const deleteTestimonial = async (id) => {
     if (!confirm("Delete this testimonial permanently?")) return;
-    await base44.entities.Testimonial.delete(id);
+    await apiClient.entities.Testimonial.delete(id);
     setTestimonials(testimonials.filter(t => t.id !== id));
   };
 
   const toggleApprove = async (testimonial) => {
     const next = !testimonial.is_approved;
-    await base44.entities.Testimonial.update(testimonial.id, { is_approved: next });
+    await apiClient.entities.Testimonial.update(testimonial.id, { is_approved: next });
     setTestimonials(testimonials.map(t => t.id === testimonial.id ? { ...t, is_approved: next } : t));
   };
 

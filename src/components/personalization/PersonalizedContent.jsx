@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { motion } from "framer-motion";
 
 export default function PersonalizedContent({ pageName, contentType, defaultContent, limit = 3, children }) {
@@ -18,7 +18,7 @@ export default function PersonalizedContent({ pageName, contentType, defaultCont
         }
 
         // Get personalization data
-        const result = await base44.functions.invoke('personalizeContent', {
+        const result = await apiClient.functions.invoke('personalizeContent', {
           session_id: sessionId,
           page_context: {
             current_page: pageName,

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Archive, Trash2 } from "lucide-react";
 import { createPageUrl } from "@/utils";
@@ -19,11 +19,11 @@ export default function AgentChatPage() {
   useEffect(() => {
     const init = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         setIsAdmin(user?.role === "admin");
 
         if (conversationId) {
-          const conv = await base44.agents.getConversation(conversationId);
+          const conv = await apiClient.agents.getConversation(conversationId);
           setConversation(conv);
         }
       } catch (error) {

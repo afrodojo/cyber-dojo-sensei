@@ -1,12 +1,10 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
-import { ensureMasterAdmin } from "@/functions/ensureMasterAdmin";
-import { isMasterAdmin } from "@/lib/masterAdmin";
+import { apiClient } from "@/lib/apiClient";
+import { isSuperAdmin } from "@/lib/authRoles";
 
 /**
  * Shared admin access hook.
- * Calls ensureMasterAdmin to auto-promote master accounts before checking role,
- * so cyberdojosensei@gmail.com and cyberdojosensai@gmail.com always get access.
+ * Enforces role-based and super-admin domain checks without hardcoded personal emails.
  */
 export function useAdminAccess() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -15,24 +13,14 @@ export function useAdminAccess() {
   useEffect(() => {
     const check = async () => {
       try {
-        const authed = await base44.auth.isAuthenticated();
-        if (!authed) { setLoading(false); return; }
-
-        const user = await base44.auth.me();
-
-        // Auto-promote master admin accounts if needed
-        if (!user?.role || user.role !== "admin") {
-          try {
-            const result = await ensureMasterAdmin({});
-            if (result.data?.master_admin) {
-              setIsAdmin(true);
-              setLoading(false);
-              return;
-            }
-          } catch {}
+        const authed = await apiClient.auth.isAuthenticated();
+        if (!authed) {
+          setLoading(false);
+          return;
         }
 
-        setIsAdmin(user?.role === "admin" || isMasterAdmin(user?.email));
+        const user = await apiClient.auth.me();
+        setIsAdmin(isSuperAdmin(user));
       } catch {
         setIsAdmin(false);
       }

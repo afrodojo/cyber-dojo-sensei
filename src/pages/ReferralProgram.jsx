@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Referral } from "@/entities/Referral";
+import { Referral } from "@/lib/apiClient";
 import { Users, Gift, DollarSign, CheckCircle2, User, Building } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

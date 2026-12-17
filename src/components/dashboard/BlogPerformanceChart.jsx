@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend
 } from "recharts";
@@ -13,14 +13,14 @@ export default function BlogPerformanceChart() {
     const load = async () => {
       try {
         const [blogPosts, socialPosts, analyticsEvents] = await Promise.all([
-          base44.entities.BlogPost.list("-created_date", 500).catch(() => []),
-          base44.entities.SocialPost.filter({ source_type: "blog" }, "-created_date", 500).catch(() => []),
-          base44.entities.AnalyticsEvent.filter({ event_name: "page_view" }, "-created_date", 500).catch(() => []),
+          apiClient.entities.BlogPost.list("-created_date", 500).catch(() => []),
+          apiClient.entities.SocialPost.filter({ source_type: "blog" }, "-created_date", 500).catch(() => []),
+          apiClient.entities.AnalyticsEvent.filter({ event_name: "page_view" }, "-created_date", 500).catch(() => []),
         ]);
 
         // Build blog post lookup map
         const postMap = {};
-        blogPosts.forEach(p => {
+        (Array.isArray(blogPosts) ? blogPosts : []).forEach(p => {
           postMap[p.id] = {
             title: p.title,
             views: 0,
@@ -33,7 +33,7 @@ export default function BlogPerformanceChart() {
         });
 
         // Count page views from analytics events on BlogPostDetail pages
-        analyticsEvents.forEach(evt => {
+        (Array.isArray(analyticsEvents) ? analyticsEvents : []).forEach(evt => {
           if (evt.page && evt.page.includes("BlogPostDetail")) {
             const queryStr = evt.page.split("?")[1] || "";
             const params = new URLSearchParams(queryStr);
@@ -48,7 +48,7 @@ export default function BlogPerformanceChart() {
         });
 
         // Aggregate social interactions by blog post source_id
-        socialPosts.forEach(sp => {
+        (Array.isArray(socialPosts) ? socialPosts : []).forEach(sp => {
           const id = sp.source_id;
           if (!id) return;
           if (!postMap[id]) {

@@ -32,14 +32,14 @@ export default function PublishingCalendar({ articles, socialPosts }) {
   // Index events by date string (yyyy-MM-dd)
   const eventsByDate = {};
 
-  articles.forEach(a => {
+  (Array.isArray(articles) ? articles : []).forEach(a => {
     const dateStr = a.scheduled_publish_date || a.created_date?.slice(0, 10);
     if (!dateStr) return;
     if (!eventsByDate[dateStr]) eventsByDate[dateStr] = [];
     eventsByDate[dateStr].push({ type: "article", label: a.title, status: a.status, id: a.id });
   });
 
-  (socialPosts || []).forEach(p => {
+  (Array.isArray(socialPosts) ? socialPosts : []).forEach(p => {
     const dateStr = p.scheduled_at?.slice(0, 10) || p.published_at?.slice(0, 10) || p.created_date?.slice(0, 10);
     if (!dateStr) return;
     if (!eventsByDate[dateStr]) eventsByDate[dateStr] = [];

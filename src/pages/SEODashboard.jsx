@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
-import { User } from "@/entities/User";
+import { apiClient } from "@/lib/apiClient";
+import { User } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Search, TrendingUp, Target, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
@@ -34,7 +34,7 @@ export default function SEODashboard() {
     setBatchAnalyzing(true);
     for (const page of PAGES_TO_ANALYZE) {
       try {
-        const response = await base44.functions.invoke('seoAnalysis', {
+        const response = await apiClient.functions.invoke('seoAnalysis', {
           pageTitle: `${page.name} | Asaad Morman`,
           pageDescription: `Learn more about ${page.name.toLowerCase()}`,
           pageContent: `This is the ${page.name} page of Asaad Morman's cybersecurity portfolio.`,

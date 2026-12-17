@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   LayoutDashboard, BookOpen, Mic, Users, Shield, BarChart2, Mail,
   FileText, Target, AlertTriangle, Loader2, ChevronRight, Newspaper,
@@ -123,10 +123,10 @@ export default function AdminDashboard() {
       if (!isAdmin) return;
       try {
         const [allPosts, allLeads, allSubs, allWebinars] = await Promise.all([
-          base44.entities.BlogPost.list("-created_date", 500).catch(() => []),
-          base44.entities.Lead.list("-created_date", 500).catch(() => []),
-          base44.entities.Subscriber.list("-created_date", 500).catch(() => []),
-          base44.entities.Webinar.list("-created_date", 500).catch(() => []),
+          apiClient.entities.BlogPost.list("-created_date", 500).catch(() => []),
+          apiClient.entities.Lead.list("-created_date", 500).catch(() => []),
+          apiClient.entities.Subscriber.list("-created_date", 500).catch(() => []),
+          apiClient.entities.Webinar.list("-created_date", 500).catch(() => []),
         ]);
         setStats({ posts: allPosts.length, leads: allLeads.length, subscribers: allSubs.length, webinars: allWebinars.length });
       } catch {}

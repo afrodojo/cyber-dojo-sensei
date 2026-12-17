@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { ExecutiveBriefing } from "@/entities/ExecutiveBriefing";
+import { ExecutiveBriefing } from "@/lib/apiClient";
 import { Calendar, Clock, User, Building, Phone, Mail, CheckCircle2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

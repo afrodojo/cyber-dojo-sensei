@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { appParams } from "@/lib/app-params";
+import { supabase } from "@/lib/supabaseClient";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
+
+const OAUTH_APP_ID = import.meta.env.VITE_APP_ID || "cyber-dojo-sensei";
 
 // App-side OAuth consent page for the app's MCP server. The platform redirects
 // AI clients here (see base44/mcp/config.json `consent_path`) with an opaque
@@ -35,9 +37,14 @@ export default function OAuthConsent() {
         // signed-in user — the same auth the approve/deny call sends; without
         // it the display request is anonymous and shows no tools.
         const infoHeaders = {};
-        if (appParams.token) infoHeaders.Authorization = "Bearer " + appParams.token;
+        if (supabase) {
+          const { data: sessData } = await supabase.auth.getSession();
+          if (sessData?.session?.access_token) {
+            infoHeaders.Authorization = "Bearer " + sessData.session.access_token;
+          }
+        }
         const res = await fetch(
-          `/api/apps/${appParams.appId}/mcp/consent-info?handle=${encodeURIComponent(ctx)}`,
+          `/api/apps/${OAUTH_APP_ID}/mcp/consent-info?handle=${encodeURIComponent(ctx)}`,
           { credentials: "include", headers: infoHeaders },
         );
         if (!res.ok) {
@@ -45,7 +52,7 @@ export default function OAuthConsent() {
           return;
         }
         const data = await res.json();
-        // Gate on the server's auth result, NOT base44.auth.isAuthenticated():
+        // Gate on the server's auth result, NOT apiClient.auth.isAuthenticated():
         // the SDK check runs the bearer path, so a cookie-only session (platform
         // login/SSO, or a private app with a stale localStorage token) would read
         // as signed-out and redirect — even though /consent-info just
@@ -84,10 +91,13 @@ export default function OAuthConsent() {
     setError("");
     try {
       const headers = { "Content-Type": "application/json" };
-      // Cookie-backed sessions carry no token; sending "Bearer null" would
-      // shadow the valid cookie, so add the header only when a token exists.
-      if (appParams.token) headers.Authorization = "Bearer " + appParams.token;
-      const res = await fetch(`/api/apps/${appParams.appId}/mcp/authorize-grant`, {
+      if (supabase) {
+        const { data: sessData } = await supabase.auth.getSession();
+        if (sessData?.session?.access_token) {
+          headers.Authorization = "Bearer " + sessData.session.access_token;
+        }
+      }
+      const res = await fetch(`/api/apps/${OAUTH_APP_ID}/mcp/authorize-grant`, {
         method: "POST",
         credentials: "include",
         headers,

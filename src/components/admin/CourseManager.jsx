@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   Plus, Trash2, Pencil, X, Save, Loader2, DollarSign, Tag, Clock,
   FileText, Eye, EyeOff, ExternalLink
@@ -17,7 +17,7 @@ export default function CourseManager() {
 
   const loadCourses = async () => {
     try {
-      const data = await base44.entities.Course.list("display_order");
+      const data = await apiClient.entities.Course.list("display_order");
       setCourses(data);
     } catch (e) { console.error(e); }
     setLoading(false);
@@ -28,14 +28,14 @@ export default function CourseManager() {
   const handleDelete = async (id) => {
     if (!confirm("Delete this course? This cannot be undone.")) return;
     try {
-      await base44.entities.Course.delete(id);
+      await apiClient.entities.Course.delete(id);
       setCourses(prev => prev.filter(c => c.id !== id));
     } catch (e) { alert("Failed to delete: " + e.message); }
   };
 
   const toggleActive = async (course) => {
     try {
-      await base44.entities.Course.update(course.id, { is_active: !course.is_active });
+      await apiClient.entities.Course.update(course.id, { is_active: !course.is_active });
       setCourses(prev => prev.map(c => c.id === course.id ? { ...c, is_active: !c.is_active } : c));
     } catch (e) { alert("Failed: " + e.message); }
   };
@@ -133,9 +133,9 @@ function CourseForm({ course, onClose, onSaved }) {
     try {
       const payload = { ...form, price: Number(form.price), display_order: Number(form.display_order) };
       if (course?.id) {
-        await base44.entities.Course.update(course.id, payload);
+        await apiClient.entities.Course.update(course.id, payload);
       } else {
-        await base44.entities.Course.create(payload);
+        await apiClient.entities.Course.create(payload);
       }
       onSaved();
     } catch (e) {

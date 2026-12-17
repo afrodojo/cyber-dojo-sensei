@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { CaseStudy } from "@/entities/CaseStudy";
+import { CaseStudy } from "@/lib/apiClient";
 import { Shield, Target, Lock, TrendingUp, CheckCircle2, Building, Clock, FileText, ExternalLink } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,8 +15,9 @@ export default function CaseStudiesSection() {
     const fetchCaseStudies = async () => {
         try {
             const all = await CaseStudy.list('-created_date');
+            const safeAll = Array.isArray(all) ? all : [];
             // Show only featured + published studies; fallback to all published if none featured
-            const published = all.filter(s => s.published !== false);
+            const published = safeAll.filter(s => s.published !== false);
             const featured = published.filter(s => s.featured);
             setCaseStudies(featured.length > 0 ? featured : published);
         } catch (error) {

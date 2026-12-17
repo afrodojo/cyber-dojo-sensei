@@ -6,8 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ResourceDownload } from "@/entities/ResourceDownload";
-import { SendEmail } from "@/integrations/Core";
+import { ResourceDownload } from "@/lib/apiClient";
+import { SendEmail } from "@/lib/apiClient";
 
 export default function ResourceHub() {
   const [selectedResource, setSelectedResource] = useState(null);

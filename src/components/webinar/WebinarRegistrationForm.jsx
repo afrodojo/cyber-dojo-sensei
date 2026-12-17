@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { AlertCircle, CheckCircle2, Loader } from 'lucide-react';
 
 export default function WebinarRegistrationForm({ webinar, onClose }) {
@@ -45,7 +45,7 @@ export default function WebinarRegistrationForm({ webinar, onClose }) {
 
     try {
       // Sync registrant to HubSpot
-      await base44.functions.invoke('syncWebinarRegistrantsToHubSpot', {
+      await apiClient.functions.invoke('syncWebinarRegistrantsToHubSpot', {
         registrant_email: formData.email,
         registrant_name: formData.name,
         webinar_title: webinar.title,
@@ -54,7 +54,7 @@ export default function WebinarRegistrationForm({ webinar, onClose }) {
 
       // If they expressed service interest, create a deal
       if (formData.service_interest) {
-        await base44.functions.invoke('createHubSpotDealFromWebinar', {
+        await apiClient.functions.invoke('createHubSpotDealFromWebinar', {
           contact_email: formData.email,
           contact_name: formData.name,
           deal_name: `${webinar.title} - ${formData.service_interest}`,

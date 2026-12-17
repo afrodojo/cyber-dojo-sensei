@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   Send, Bot, User, Loader2, AlertTriangle, Plus, Eye,
   CheckCircle2, Clock, XCircle, Linkedin, Twitter, Instagram,
   RefreshCw, Trash2, ThumbsUp, Zap
 } from "lucide-react";
-import { postCareerTransitionToLinkedIn } from "@/functions/postCareerTransitionToLinkedIn";
+import { postCareerTransitionToLinkedIn } from "@/lib/apiClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ export default function SocialMediaManager() {
       try {
         await loadPosts();
         // Create a new conversation
-        const conv = await base44.agents.createConversation({
+        const conv = await apiClient.agents.createConversation({
           agent_name: "social_media_manager",
           metadata: { name: "Social Media Session" }
         });
@@ -67,7 +67,7 @@ export default function SocialMediaManager() {
 
   useEffect(() => {
     if (conversation?.id) {
-      const unsub = base44.agents.subscribeToConversation(conversation.id, (data) => {
+      const unsub = apiClient.agents.subscribeToConversation(conversation.id, (data) => {
         setMessages(data.messages || []);
       });
       return unsub;
@@ -79,7 +79,7 @@ export default function SocialMediaManager() {
   }, [messages]);
 
   const loadPosts = async () => {
-    const all = await base44.entities.SocialPost.list("-created_date", 50);
+    const all = await apiClient.entities.SocialPost.list("-created_date", 50);
     setPosts(all);
   };
 
@@ -89,20 +89,20 @@ export default function SocialMediaManager() {
     const text = input.trim();
     setInput("");
     setSending(true);
-    await base44.agents.addMessage(conversation, { role: "user", content: text });
+    await apiClient.agents.addMessage(conversation, { role: "user", content: text });
     setSending(false);
     // Refresh posts after agent might have created/updated some
     setTimeout(loadPosts, 2000);
   };
 
   const handleApprove = async (post) => {
-    await base44.entities.SocialPost.update(post.id, { status: "approved" });
+    await apiClient.entities.SocialPost.update(post.id, { status: "approved" });
     setPosts(prev => prev.map(p => p.id === post.id ? { ...p, status: "approved" } : p));
   };
 
   const handleDelete = async (id) => {
     if (!confirm("Delete this post?")) return;
-    await base44.entities.SocialPost.delete(id);
+    await apiClient.entities.SocialPost.delete(id);
     setPosts(prev => prev.filter(p => p.id !== id));
   };
 
@@ -123,7 +123,7 @@ export default function SocialMediaManager() {
   };
 
   const startNewChat = async () => {
-    const conv = await base44.agents.createConversation({
+    const conv = await apiClient.agents.createConversation({
       agent_name: "social_media_manager",
       metadata: { name: "Social Media Session" }
     });

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { motion } from "framer-motion";
 import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,10 +19,10 @@ export default function LeadAnalyticsDashboard() {
   useEffect(() => {
     const checkAdminAndLoadData = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         if (user?.role === "admin") {
           setIsAdmin(true);
-          const leadData = await base44.entities.Lead.list();
+          const leadData = await apiClient.entities.Lead.list();
           setLeads(leadData);
         } else {
           setIsAdmin(false);

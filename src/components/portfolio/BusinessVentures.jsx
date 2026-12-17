@@ -111,7 +111,7 @@ export default function BusinessVentures() {
       >
         <a href="https://emergingdefensesolutions.com" target="_blank" rel="noopener noreferrer">
           <img
-            src="https://media.base44.com/images/public/6887c5e144c3e560dc989c1b/be7571420_Screenshot2026-03-27212838.png"
+            src="https://media.apiClient.com/images/public/6887c5e144c3e560dc989c1b/be7571420_Screenshot2026-03-27212838.png"
             alt="Emerging Defense Solutions"
             className="w-72 h-72 md:w-96 md:h-96 object-contain hover:scale-105 transition-transform duration-300"
           />

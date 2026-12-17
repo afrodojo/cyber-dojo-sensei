@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import {
@@ -37,10 +37,10 @@ export default function BlogCalendar() {
   useEffect(() => {
     const init = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         if (user?.role === "admin") {
           setIsAdmin(true);
-          const all = await base44.entities.BlogPost.list("-created_date");
+          const all = await apiClient.entities.BlogPost.list("-created_date");
           setPosts(all);
         }
       } catch {}

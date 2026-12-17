@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, BookOpen } from 'lucide-react';
 import { playSlash } from '@/lib/ninjaSounds';
 import { trackEvent } from '@/lib/stealthAnalytics';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 
 // Sample course data structure - will be replaced with live API data
 const SAMPLE_COURSES = [
@@ -119,7 +119,7 @@ export default function TrainingCatalog() {
     const fetchCourses = async () => {
       setLoading(true);
       try {
-        const entityCourses = await base44.entities.Course.filter({ is_active: true }, "display_order", 50);
+        const entityCourses = await apiClient.entities.Course.filter({ is_active: true }, "display_order", 50);
         if (entityCourses && entityCourses.length > 0) {
           setCourses(entityCourses);
         }

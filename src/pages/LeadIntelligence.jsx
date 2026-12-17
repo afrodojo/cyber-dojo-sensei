@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import { Brain, TrendingUp, Zap, CheckCircle, Copy } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -18,7 +18,7 @@ export default function LeadIntelligence() {
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         setIsAdmin(user?.role === 'admin');
       } catch {
         setIsAdmin(false);
@@ -37,23 +37,27 @@ export default function LeadIntelligence() {
     setLoading(true);
     try {
       const [leadsList, scoresList, suggestionsList] = await Promise.all([
-        base44.entities.Lead.list('-created_date', 50),
-        base44.entities.LeadScore.list('-overall_score', 100),
-        base44.entities.AIFollowUpSuggestion.filter({ status: 'pending' }, '-created_date', 100)
+        apiClient.entities.Lead.list('-created_date', 50),
+        apiClient.entities.LeadScore.list('-overall_score', 100),
+        apiClient.entities.AIFollowUpSuggestion.filter({ status: 'pending' }, '-created_date', 100)
       ]);
 
-      setLeads(leadsList);
+      const safeLeads = Array.isArray(leadsList) ? leadsList : [];
+      const safeScores = Array.isArray(scoresList) ? scoresList : [];
+      const safeSuggestions = Array.isArray(suggestionsList) ? suggestionsList : [];
+
+      setLeads(safeLeads);
 
       // Map scores by lead_id
       const scoresMap = {};
-      scoresList.forEach(score => {
+      safeScores.forEach(score => {
         scoresMap[score.lead_id] = score;
       });
       setScores(scoresMap);
 
       // Map suggestions by lead_id
       const suggestionsMap = {};
-      suggestionsList.forEach(suggestion => {
+      safeSuggestions.forEach(suggestion => {
         if (!suggestionsMap[suggestion.lead_id]) {
           suggestionsMap[suggestion.lead_id] = [];
         }
@@ -69,7 +73,7 @@ export default function LeadIntelligence() {
 
   const handleScoreLead = async (leadId) => {
     try {
-      await base44.functions.invoke('calculateLeadScore', { leadId });
+      await apiClient.functions.invoke('calculateLeadScore', { leadId });
       await loadData();
       alert('Lead scored successfully');
     } catch (error) {
@@ -80,7 +84,7 @@ export default function LeadIntelligence() {
   const handleGenerateAISuggestions = async (leadId) => {
     setGeneratingAI(true);
     try {
-      await base44.functions.invoke('generateAIFollowUpSuggestions', { leadId });
+      await apiClient.functions.invoke('generateAIFollowUpSuggestions', { leadId });
       await loadData();
       alert('AI suggestions generated');
     } catch (error) {

@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 
-const LOGO_URL = "https://media.base44.com/images/public/6887c5e144c3e560dc989c1b/162de9e10_Gemini_Generated_Image_9q32a79q32a79q32.png";
+const LOGO_URL = "https://media.apiClient.com/images/public/6887c5e144c3e560dc989c1b/162de9e10_Gemini_Generated_Image_9q32a79q32a79q32.png";
 
 export default function CyberDojoLogo() {
   return (

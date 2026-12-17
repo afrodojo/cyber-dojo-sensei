@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import { Mail, Plus, Send, Edit2, Trash2, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -24,7 +24,7 @@ export default function FollowUpManager() {
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         setIsAdmin(user?.role === 'admin');
       } catch {
         setIsAdmin(false);
@@ -42,7 +42,7 @@ export default function FollowUpManager() {
   const loadFollowUps = async () => {
     setLoading(true);
     try {
-      const data = await base44.entities.FollowUp.list('-created_date', 100);
+      const data = await apiClient.entities.FollowUp.list('-created_date', 100);
       setFollowUps(data);
     } catch (error) {
       console.error('Failed to load follow-ups:', error);
@@ -55,10 +55,10 @@ export default function FollowUpManager() {
     e.preventDefault();
     try {
       if (editing) {
-        await base44.entities.FollowUp.update(editing.id, formData);
+        await apiClient.entities.FollowUp.update(editing.id, formData);
         setFollowUps(prev => prev.map(f => f.id === editing.id ? { ...f, ...formData } : f));
       } else {
-        const newFollowUp = await base44.entities.FollowUp.create(formData);
+        const newFollowUp = await apiClient.entities.FollowUp.create(formData);
         setFollowUps(prev => [newFollowUp, ...prev]);
       }
       resetForm();
@@ -83,7 +83,7 @@ export default function FollowUpManager() {
   const handleSend = async (id) => {
     setSending(id);
     try {
-      await base44.functions.invoke('sendFollowUpEmail', { followUpId: id });
+      await apiClient.functions.invoke('sendFollowUpEmail', { followUpId: id });
       await loadFollowUps();
     } catch (error) {
       console.error('Send failed:', error);
@@ -95,7 +95,7 @@ export default function FollowUpManager() {
   const handleDelete = async (id) => {
     if (window.confirm('Delete this follow-up?')) {
       try {
-        await base44.entities.FollowUp.delete(id);
+        await apiClient.entities.FollowUp.delete(id);
         setFollowUps(prev => prev.filter(f => f.id !== id));
       } catch (error) {
         console.error('Delete failed:', error);

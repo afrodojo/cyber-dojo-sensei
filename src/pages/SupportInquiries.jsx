@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import { Mail, Filter, RefreshCw, CheckCircle, AlertCircle, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -14,7 +14,7 @@ export default function SupportInquiries() {
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         setIsAdmin(user?.role === 'admin');
       } catch {
         setIsAdmin(false);
@@ -32,7 +32,7 @@ export default function SupportInquiries() {
   const loadInquiries = async () => {
     setLoading(true);
     try {
-      const data = await base44.entities.SupportInquiry.list('-created_date', 50);
+      const data = await apiClient.entities.SupportInquiry.list('-created_date', 50);
       setInquiries(data);
     } catch (error) {
       console.error('Failed to load inquiries:', error);
@@ -44,7 +44,7 @@ export default function SupportInquiries() {
   const syncEmails = async () => {
     setSyncing(true);
     try {
-      await base44.functions.invoke('readAndCategorizeSupportEmails', {});
+      await apiClient.functions.invoke('readAndCategorizeSupportEmails', {});
       await loadInquiries();
     } catch (error) {
       console.error('Sync failed:', error);
@@ -55,7 +55,7 @@ export default function SupportInquiries() {
 
   const updateStatus = async (id, status) => {
     try {
-      await base44.entities.SupportInquiry.update(id, { status });
+      await apiClient.entities.SupportInquiry.update(id, { status });
       setInquiries(prev => prev.map(i => i.id === id ? { ...i, status } : i));
     } catch (error) {
       console.error('Update failed:', error);

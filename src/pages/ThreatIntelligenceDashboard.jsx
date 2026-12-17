@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, RefreshCw, Loader2, TrendingUp, Shield } from "lucide-react";
 import { motion } from "framer-motion";
@@ -24,7 +24,7 @@ export default function ThreatIntelligenceDashboard() {
     const init = async () => {
       if (!isAdmin) return;
       try {
-        const threats = await base44.entities.ThreatIntelligence.filter(
+        const threats = await apiClient.entities.ThreatIntelligence.filter(
           { active: true },
           '-published_date',
           50
@@ -40,11 +40,11 @@ export default function ThreatIntelligenceDashboard() {
   const handleIngestion = async () => {
     setLoading(true);
     try {
-      const result = await base44.functions.invoke('ingestThreatIntelligence', {});
+      const result = await apiClient.functions.invoke('ingestThreatIntelligence', {});
       setLastIngestion(new Date().toLocaleString());
       
       // Reload threats
-      const updated = await base44.entities.ThreatIntelligence.filter(
+      const updated = await apiClient.entities.ThreatIntelligence.filter(
         { active: true },
         '-published_date',
         50
@@ -60,7 +60,7 @@ export default function ThreatIntelligenceDashboard() {
   const handleAnalyze = async () => {
     setAnalyzing(true);
     try {
-      const result = await base44.functions.invoke('analyzeRelevantThreats', {});
+      const result = await apiClient.functions.invoke('analyzeRelevantThreats', {});
       setRelevantThreats(result?.flagged_threats || []);
     } catch (error) {
       console.error('Analysis failed:', error);

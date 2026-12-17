@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, MapPin, Users, Shield, CheckCircle, ExternalLink, Tag, Loader2, X } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import SEOHead from '../components/seo/SEOHead';
 
@@ -24,7 +24,7 @@ function RegistrationModal({ workshop, onClose, onSuccess }) {
     setLoading(true);
     setError('');
     try {
-      const res = await base44.functions.invoke('registerForWorkshop', {
+      const res = await apiClient.functions.invoke('registerForWorkshop', {
         workshopId: workshop.id,
         ...form
       });
@@ -198,7 +198,7 @@ export default function WorkshopBooking() {
 
   const loadWorkshops = async () => {
     try {
-      const data = await base44.entities.Workshop.filter({ status: 'upcoming' }, 'date', 50);
+      const data = await apiClient.entities.Workshop.filter({ status: 'upcoming' }, 'date', 50);
       setWorkshops(data);
     } catch (err) {
       console.error(err);

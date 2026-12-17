@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { motion } from "framer-motion";
@@ -18,7 +18,7 @@ export default function PersonalizedBlogSection() {
           localStorage.setItem('user_session_id', sessionId);
         }
 
-        const result = await base44.functions.invoke('personalizeContent', {
+        const result = await apiClient.functions.invoke('personalizeContent', {
           session_id: sessionId,
           page_context: { current_page: 'Portfolio', time_spent: 0 }
         });
@@ -26,7 +26,7 @@ export default function PersonalizedBlogSection() {
         if (result?.recommendations?.featured_blog_posts) {
           setPosts(result.recommendations.featured_blog_posts);
         } else {
-          const allPosts = await base44.entities.BlogPost.filter({ published: true }, '-created_date', 3);
+          const allPosts = await apiClient.entities.BlogPost.filter({ published: true }, '-created_date', 3);
           setPosts(allPosts || []);
         }
       } catch (error) {

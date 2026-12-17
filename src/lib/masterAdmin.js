@@ -1,10 +1,11 @@
-// Master admin emails — these accounts are always granted admin role and cannot be demoted or deleted.
-export const MASTER_ADMIN_EMAILS = [
-  'cyberdojosensai@gmail.com',
-  'cyberdojosensei@gmail.com'
-];
+import { isSuperAdmin, isSuperAdminDomain } from './authRoles';
 
-export const isMasterAdmin = (email) => {
-  if (!email) return false;
-  return MASTER_ADMIN_EMAILS.includes(email.toLowerCase());
+export { SUPER_ADMIN_DOMAINS, isSuperAdmin, isSuperAdminDomain } from './authRoles';
+
+export const isMasterAdmin = (userOrEmail) => {
+  if (!userOrEmail) return false;
+  if (typeof userOrEmail === 'string') {
+    return isSuperAdminDomain(userOrEmail);
+  }
+  return isSuperAdmin(userOrEmail);
 };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Bot, Send, Loader2, Plus, Sparkles, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +27,7 @@ export default function AgentArticleChat({ onArticleCreated }) {
 
   useEffect(() => {
     if (conversation?.id) {
-      const unsub = base44.agents.subscribeToConversation(conversation.id, (data) => {
+      const unsub = apiClient.agents.subscribeToConversation(conversation.id, (data) => {
         setMessages(data.messages || []);
         // If agent saved an article, notify parent
         const lastMsg = data.messages?.[data.messages.length - 1];
@@ -45,7 +45,7 @@ export default function AgentArticleChat({ onArticleCreated }) {
 
   const initConversation = async () => {
     try {
-      const conv = await base44.agents.createConversation({
+      const conv = await apiClient.agents.createConversation({
         agent_name: "content_strategist",
         metadata: { name: "Weekly Content Session" }
       });
@@ -61,7 +61,7 @@ export default function AgentArticleChat({ onArticleCreated }) {
     const text = input.trim();
     setInput("");
     setSending(true);
-    await base44.agents.addMessage(conversation, { role: "user", content: text });
+    await apiClient.agents.addMessage(conversation, { role: "user", content: text });
     setSending(false);
   };
 
@@ -69,7 +69,7 @@ export default function AgentArticleChat({ onArticleCreated }) {
     setInput(prompt);
     setTimeout(() => {
       if (!sending && conversation) {
-        base44.agents.addMessage(conversation, { role: "user", content: prompt });
+        apiClient.agents.addMessage(conversation, { role: "user", content: prompt });
       }
     }, 100);
   };

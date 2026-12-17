@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
+import { supabase } from "@/lib/supabaseClient";
+import { isSuperAdmin } from "@/lib/authRoles";
 import { createPageUrl } from "@/utils";
 import {
   ShieldCheck, BookOpen, PlayCircle, Library, FileText, Mic, Award,
   Settings, LogOut, ArrowRight, Lock, Zap, TrendingUp, Users, Phone,
-  Volume2, VolumeX, User, Clock, Download, Mail, CalendarClock, AlertTriangle
+  Volume2, VolumeX, User, Clock, Download, Mail, CalendarClock, AlertTriangle,
+  KeyRound, CheckCircle2, AlertCircle, Save
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,43 +22,112 @@ export default function MemberPortal() {
   const [audioEnabled, setAudioEnabled] = useState(() => localStorage.getItem("ninja_audio_enabled") !== "false");
   const [courses, setCourses] = useState([]);
   const [grants, setGrants] = useState([]);
+  const [profileName, setProfileName] = useState("");
+  const [profileOrg, setProfileOrg] = useState("");
+  const [profileStatus, setProfileStatus] = useState({ type: "", text: "" });
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordStatus, setPasswordStatus] = useState({ type: "", text: "" });
+  const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const authed = await base44.auth.isAuthenticated();
+        const authed = await apiClient.auth.isAuthenticated();
         if (!authed) {
-          base44.auth.redirectToLogin(createPageUrl("MemberPortal"));
+          apiClient.auth.redirectToLogin(createPageUrl("MemberPortal"));
           return;
         }
-        const currentUser = await base44.auth.me();
+        const currentUser = await apiClient.auth.me();
         setUser(currentUser);
+        setProfileName(currentUser?.full_name || "");
+        setProfileOrg(currentUser?.user_metadata?.organization || "");
       } catch {
-        base44.auth.redirectToLogin(createPageUrl("MemberPortal"));
+        apiClient.auth.redirectToLogin(createPageUrl("MemberPortal"));
       } finally {
         setLoading(false);
       }
     };
     const loadCourses = async () => {
       try {
-        const data = await base44.entities.Course.filter({ is_active: true }, "display_order", 20);
-        setCourses(data);
-      } catch {}
+        const data = await apiClient.entities.Course.filter({ is_active: true }, "display_order", 20);
+        setCourses(Array.isArray(data) ? data : []);
+      } catch {
+        setCourses([]);
+      }
     };
     const loadGrants = async () => {
       try {
-        const data = await base44.entities.PhDGrant.filter({ is_active: true }, "deadline", 20);
+        const data = await apiClient.entities.PhDGrant.filter({ is_active: true }, "deadline", 20);
+        const safeData = Array.isArray(data) ? data : [];
         // Only show upcoming deadlines (today or later)
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        const upcoming = data.filter(g => g.deadline && new Date(g.deadline) >= today);
+        const upcoming = safeData.filter(g => g.deadline && new Date(g.deadline) >= today);
         setGrants(upcoming.slice(0, 5));
-      } catch {}
+      } catch {
+        setGrants([]);
+      }
     };
     loadUser();
     loadCourses();
     loadGrants();
   }, []);
+
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setProfileStatus({ type: "", text: "" });
+    if (!profileName.trim()) {
+      setProfileStatus({ type: "error", text: "Display name cannot be empty." });
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      const updated = await apiClient.auth.updateMe({
+        full_name: profileName.trim(),
+        organization: profileOrg.trim(),
+      });
+      setUser(updated);
+      setProfileStatus({ type: "success", text: "Profile updated successfully." });
+    } catch (err) {
+      setProfileStatus({ type: "error", text: err?.message || "Failed to update profile." });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setPasswordStatus({ type: "", text: "" });
+    if (!supabase) {
+      setPasswordStatus({ type: "error", text: "Authentication service is not configured." });
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPasswordStatus({ type: "error", text: "Password must be at least 8 characters long." });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordStatus({ type: "error", text: "Passwords do not match." });
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        setPasswordStatus({ type: "error", text: error.message || "Failed to update password." });
+        return;
+      }
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordStatus({ type: "success", text: "Password updated successfully." });
+    } catch (err) {
+      setPasswordStatus({ type: "error", text: err?.message || "Failed to update password." });
+    } finally {
+      setSavingPassword(false);
+    }
+  };
 
   const getDaysUntil = (deadline) => {
     if (!deadline) return null;
@@ -81,7 +153,7 @@ export default function MemberPortal() {
     );
   }
 
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = isSuperAdmin(user);
   const firstName = user?.full_name?.split(' ')[0] || 'Member';
 
   const memberLinks = [
@@ -159,7 +231,7 @@ export default function MemberPortal() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-xl font-bold text-white">{user?.full_name || "Member"}</h2>
-                  <div className="flex items-center gap-4 text-sm text-slate-400 mt-1">
+                  <div className="flex items-center gap-4 text-sm text-slate-400 mt-1 flex-wrap">
                     <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5" />{user?.email || "—"}</span>
                     <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" />{isAdmin ? "Admin" : "Member"}</span>
                   </div>
@@ -171,6 +243,124 @@ export default function MemberPortal() {
                   </div>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Self-Service Account Settings: Edit Profile & Change Password */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.06 }}
+          className="grid lg:grid-cols-2 gap-6 mb-10"
+        >
+          <Card className="bg-slate-900/50 border border-cyan-500/20 shuriken-clip">
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2">
+                <User className="w-5 h-5 text-cyan-400" />
+                <CardTitle className="text-lg text-white">Edit Profile</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSaveProfile} className="space-y-4">
+                {profileStatus.text && (
+                  <div className={`flex items-center gap-2 p-2.5 rounded-lg text-xs border ${
+                    profileStatus.type === "success"
+                      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                      : "bg-red-500/10 border-red-500/30 text-red-300"
+                  }`}>
+                    {profileStatus.type === "success" ? <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
+                    <span>{profileStatus.text}</span>
+                  </div>
+                )}
+                <div>
+                  <label htmlFor="profile-name" className="block text-xs font-medium text-slate-400 mb-1">Full Name</label>
+                  <input
+                    id="profile-name"
+                    type="text"
+                    required
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg px-3.5 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="profile-org" className="block text-xs font-medium text-slate-400 mb-1">Organization</label>
+                  <input
+                    id="profile-org"
+                    type="text"
+                    value={profileOrg}
+                    onChange={(e) => setProfileOrg(e.target.value)}
+                    placeholder="Optional"
+                    className="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg px-3.5 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-semibold text-sm"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  {savingProfile ? "Saving..." : "Save Profile"}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-900/50 border border-blue-500/20 shuriken-clip">
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2">
+                <KeyRound className="w-5 h-5 text-blue-400" />
+                <CardTitle className="text-lg text-white">Change Password</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                {passwordStatus.text && (
+                  <div className={`flex items-center gap-2 p-2.5 rounded-lg text-xs border ${
+                    passwordStatus.type === "success"
+                      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                      : "bg-red-500/10 border-red-500/30 text-red-300"
+                  }`}>
+                    {passwordStatus.type === "success" ? <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
+                    <span>{passwordStatus.text}</span>
+                  </div>
+                )}
+                <div>
+                  <label htmlFor="portal-new-password" className="block text-xs font-medium text-slate-400 mb-1">New Password</label>
+                  <input
+                    id="portal-new-password"
+                    type="password"
+                    required
+                    minLength={8}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="At least 8 characters"
+                    className="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg px-3.5 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="portal-confirm-password" className="block text-xs font-medium text-slate-400 mb-1">Confirm New Password</label>
+                  <input
+                    id="portal-confirm-password"
+                    type="password"
+                    required
+                    minLength={8}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter new password"
+                    className="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg px-3.5 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={savingPassword}
+                  className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold text-sm"
+                >
+                  <Lock className="w-4 h-4 mr-2" />
+                  {savingPassword ? "Updating..." : "Update Password"}
+                </Button>
+              </form>
             </CardContent>
           </Card>
         </motion.div>
@@ -426,7 +616,7 @@ export default function MemberPortal() {
           <Button
             variant="outline"
             className="border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
-            onClick={() => base44.auth.logout(createPageUrl('Portfolio'))}
+            onClick={() => apiClient.auth.logout(createPageUrl('Portfolio'))}
           >
             <LogOut className="w-4 h-4 mr-2" />
             Sign Out

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Testimonial } from "@/entities/Testimonial";
+import { Testimonial } from "@/lib/apiClient";
 import {
   Quote,
   Star,
@@ -39,7 +39,8 @@ export default function TestimonialsSection() {
       const fetched = await Testimonial.list("-created_date");
       // Only display approved reviews. Legacy records (no is_approved field)
       // remain visible; new public submissions are pending until an admin approves.
-      const approved = (fetched || []).filter((t) => t.is_approved !== false);
+      const safeFetched = Array.isArray(fetched) ? fetched : [];
+      const approved = safeFetched.filter((t) => t.is_approved !== false);
       setTestimonials(approved);
     } catch (error) {
       console.error("Error fetching testimonials:", error);

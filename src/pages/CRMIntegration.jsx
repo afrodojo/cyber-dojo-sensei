@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 import { Button } from '@/components/ui/button';
 import { Link, Share2, Settings, ActivitySquare, CheckCircle, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -19,7 +19,7 @@ export default function CRMIntegration() {
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const user = await base44.auth.me();
+        const user = await apiClient.auth.me();
         setIsAdmin(user?.role === 'admin');
       } catch {
         setIsAdmin(false);
@@ -38,9 +38,9 @@ export default function CRMIntegration() {
     setLoading(true);
     try {
       const [configs, mappings, logs] = await Promise.all([
-        base44.entities.CRMConfig.list('-created_date', 10).catch(() => []),
-        base44.entities.CRMFieldMapping.list('-created_date', 100).catch(() => []),
-        base44.entities.CRMSyncLog.list('-created_date', 50).catch(() => [])
+        apiClient.entities.CRMConfig.list('-created_date', 10).catch(() => []),
+        apiClient.entities.CRMFieldMapping.list('-created_date', 100).catch(() => []),
+        apiClient.entities.CRMSyncLog.list('-created_date', 50).catch(() => [])
       ]);
       setCrmConfigs(configs);
       setFieldMappings(mappings);

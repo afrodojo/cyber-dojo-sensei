@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import {
   ShieldAlert, Plus, Edit, Trash2, Eye, EyeOff, Star, StarOff,
   Search, AlertTriangle, Loader2, X, ArrowLeft, CheckCircle,
@@ -72,9 +72,9 @@ function CaseStudyForm({ study, onSave, onCancel }) {
   const handleSave = async () => {
     setSaving(true);
     if (data.id) {
-      await base44.entities.CaseStudy.update(data.id, data);
+      await apiClient.entities.CaseStudy.update(data.id, data);
     } else {
-      await base44.entities.CaseStudy.create(data);
+      await apiClient.entities.CaseStudy.create(data);
     }
     setSaving(false);
     setSaved(true);
@@ -290,7 +290,7 @@ export default function CaseStudyAdmin() {
     const init = async () => {
       if (!isAdmin) return;
       try {
-        const all = await base44.entities.CaseStudy.list("-created_date");
+        const all = await apiClient.entities.CaseStudy.list("-created_date");
         setStudies(all);
       } catch {}
     };
@@ -298,19 +298,19 @@ export default function CaseStudyAdmin() {
   }, [isAdmin]);
 
   const reload = async () => {
-    const all = await base44.entities.CaseStudy.list("-created_date");
+    const all = await apiClient.entities.CaseStudy.list("-created_date");
     setStudies(all);
     setEditing(null);
   };
 
   const deleteStudy = async (id) => {
     if (!confirm("Delete this case study?")) return;
-    await base44.entities.CaseStudy.delete(id);
+    await apiClient.entities.CaseStudy.delete(id);
     setStudies(studies.filter(s => s.id !== id));
   };
 
   const toggle = async (study, field) => {
-    await base44.entities.CaseStudy.update(study.id, { [field]: !study[field] });
+    await apiClient.entities.CaseStudy.update(study.id, { [field]: !study[field] });
     setStudies(studies.map(s => s.id === study.id ? { ...s, [field]: !s[field] } : s));
   };
 

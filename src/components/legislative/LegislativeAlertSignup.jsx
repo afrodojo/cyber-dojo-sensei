@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Bell, Shield, Scale, CheckCircle, Loader2, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 
 const US_STATES = [
   "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA",
@@ -37,7 +37,7 @@ export default function LegislativeAlertSignup({ variant = "full" }) {
     if (!email || interests.length === 0) return;
     setStatus("loading");
     try {
-      await base44.entities.LegislativeSubscriber.create({
+      await apiClient.entities.LegislativeSubscriber.create({
         email,
         name,
         interests,

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { apiClient } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
@@ -12,7 +12,7 @@ export default function RemediationStatus() {
   const handleRunRemediation = async () => {
     setLoading(true);
     try {
-      const result = await base44.functions.invoke('autoRemediateSecurityIssues', {});
+      const result = await apiClient.functions.invoke('autoRemediateSecurityIssues', {});
       setResults(result);
       setLastRun(new Date().toLocaleTimeString());
     } catch (error) {

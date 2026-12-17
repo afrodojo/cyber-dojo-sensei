@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
-import { User } from "@/entities/User";
+import { apiClient } from "@/lib/apiClient";
+import { User } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Zap, TrendingUp, Briefcase, Lightbulb, MapPin, AlertCircle, Loader2, Plus, CheckCircle2 } from "lucide-react";
@@ -32,7 +32,7 @@ export default function OpportunityDashboard() {
     const init = async () => {
       if (!isAdmin) return;
       try {
-        const opps = await base44.entities.OpportunityData.list('-created_date', 100);
+        const opps = await apiClient.entities.OpportunityData.list('-created_date', 100);
         setOpportunities(opps);
       } catch (error) {
         console.error('Failed to load opportunities:', error);
@@ -44,7 +44,7 @@ export default function OpportunityDashboard() {
   const handleAnalyze = async () => {
     setAnalyzing(true);
     try {
-      const result = await base44.functions.invoke('websiteOptimizer', {});
+      const result = await apiClient.functions.invoke('websiteOptimizer', {});
       setAnalysis(result);
     } catch (error) {
       console.error('Analysis failed:', error);
@@ -55,7 +55,7 @@ export default function OpportunityDashboard() {
 
   const handleAddOpportunity = async () => {
     try {
-      await base44.entities.OpportunityData.create(newOpportunity);
+      await apiClient.entities.OpportunityData.create(newOpportunity);
       setOpportunities(prev => [newOpportunity, ...prev]);
       setShowForm(false);
       setNewOpportunity({
@@ -72,7 +72,7 @@ export default function OpportunityDashboard() {
 
   const handleStatusUpdate = async (id, newStatus) => {
     try {
-      await base44.entities.OpportunityData.update(id, { status: newStatus });
+      await apiClient.entities.OpportunityData.update(id, { status: newStatus });
       setOpportunities(prev =>
         prev.map(opp => opp.id === id ? { ...opp, status: newStatus } : opp)
       );

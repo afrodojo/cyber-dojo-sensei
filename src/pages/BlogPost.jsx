@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { BlogPost } from '@/entities/BlogPost';
+import { BlogPost } from "@/lib/apiClient";
 import ReactMarkdown from 'react-markdown';
 import { Calendar, Clock, User, ArrowLeft, Tag } from 'lucide-react';
 import { createPageUrl } from '@/utils';

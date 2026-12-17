@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bell, Shield, Scale, CheckCircle, Loader2 } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { apiClient } from "@/lib/apiClient";
 
 const TOPICS = [
   { id: 'cybersecurity', label: 'Cybersecurity Laws', icon: Shield, color: 'text-cyan-400', border: 'border-cyan-500/50', bg: 'bg-cyan-500/10' },
@@ -29,15 +29,15 @@ export default function LegislativeAlertSignup({ className = '' }) {
     setError('');
     try {
       // Check for duplicate
-      const existing = await base44.entities.LegislativeAlertSubscriber.filter({ email: form.email });
+      const existing = await apiClient.entities.LegislativeAlertSubscriber.filter({ email: form.email });
       if (existing.length > 0) {
-        await base44.entities.LegislativeAlertSubscriber.update(existing[0].id, {
+        await apiClient.entities.LegislativeAlertSubscriber.update(existing[0].id, {
           name: form.name,
           interests: form.interests,
           active: true
         });
       } else {
-        await base44.entities.LegislativeAlertSubscriber.create({
+        await apiClient.entities.LegislativeAlertSubscriber.create({
           email: form.email,
           name: form.name,
           interests: form.interests,
